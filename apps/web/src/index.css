@@ -19,7 +19,8 @@
   src: url("/fonts/lora-italic.woff2") format("woff2");
 }
 
-:root {
+:root,
+.light {
   --background: #faf9f5;
   --foreground: #172f2c;
   --card: #fffefa;
@@ -67,6 +68,7 @@
 }
 
 :root,
+.light,
 .dark {
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);

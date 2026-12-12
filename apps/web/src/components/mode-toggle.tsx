@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { Check, CodeXml, Monitor, Moon, Sun } from "lucide-react";
+import { Check, CodeXml, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTheme } from "@/components/theme-provider";
+import { themeOptions, useTheme } from "@/components/theme-provider";
 
 const Devtools = import.meta.env.DEV
   ? lazy(() =>
@@ -17,12 +17,6 @@ const Devtools = import.meta.env.DEV
       })),
     )
   : null;
-
-const themes = [
-  { value: "light", title: "Light", icon: Sun },
-  { value: "dark", title: "Dark", icon: Moon },
-  { value: "system", title: "System", icon: Monitor },
-];
 
 export function ModeToggle() {
   const { theme, setTheme } = useTheme();
@@ -43,7 +37,7 @@ export function ModeToggle() {
           align="end"
           className={Devtools ? "w-52" : undefined}
         >
-          {themes.map(({ value, title, icon: Icon }) => (
+          {themeOptions.map(({ value, title, icon: Icon }) => (
             <DropdownMenuItem key={value} onClick={() => setTheme(value)}>
               <Icon /> {title}
               {theme === value && (
