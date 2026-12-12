@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { FileUploader } from "@/components/ui/file-uploader";
+import { useState } from "react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import {
   avatarTypes,
@@ -19,11 +20,9 @@ export default function ProfileImageCard({
   image: string | undefined;
 }) {
   const upload = useAction(api.r2.upload);
-  const fileInput = useRef<HTMLInputElement>(null);
   const [pendingPhoto, setFile] = useState<File | null>(null);
   const isUploading = pendingPhoto !== null;
   const preview = useImagePreview(pendingPhoto);
-  const [isDragging, setIsDragging] = useState(false);
 
   const avatar = useQuery(
     api.r2.avatarUrl,
@@ -34,8 +33,6 @@ export default function ProfileImageCard({
 
   async function processFile(file: File) {
     if (isUploading) return;
-    const error = imageError(file, "avatar");
-    if (error) return toast.error(error);
     setFile(file);
     try {
       await upload({ kind: "avatar", bytes: await file.arrayBuffer() });
@@ -47,29 +44,6 @@ export default function ProfileImageCard({
     }
   }
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (file) processFile(file);
-  }
-
-  function handleDrop(e: React.DragEvent) {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) processFile(file);
-  }
-
-  function handleDragOver(e: React.DragEvent) {
-    e.preventDefault();
-    setIsDragging(true);
-  }
-
-  function handleDragLeave(e: React.DragEvent) {
-    e.preventDefault();
-    setIsDragging(false);
-  }
-
   return (
     <SettingsCardContent>
       <SettingsCardHeader
@@ -77,16 +51,13 @@ export default function ProfileImageCard({
         description="Choose a photo or drop it onto your avatar."
       />
       <div className="flex items-center gap-4 sm:gap-6">
-        <button
-          type="button"
+        <FileUploader
+          accept={avatarTypes}
+          label="Change profile picture"
           disabled={isUploading}
-          onClick={() => fileInput.current?.click()}
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          aria-label="Change profile picture"
-          className="group relative grid size-20 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary text-secondary-foreground ring-2 ring-transparent ring-offset-2 ring-offset-card transition-shadow hover:ring-primary/40 disabled:pointer-events-none data-[dragging=true]:ring-primary sm:size-24"
-          data-dragging={isDragging}
+          validate={(file) => imageError(file, "avatar")}
+          onSelect={processFile}
+          className="group [&>*]:pointer-events-none relative grid size-20 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary text-secondary-foreground ring-2 ring-transparent ring-offset-2 ring-offset-card transition-shadow hover:ring-primary/40 disabled:pointer-events-none data-[dragging=true]:ring-primary sm:size-24"
         >
           {imageUrl ? (
             <img
@@ -104,14 +75,7 @@ export default function ProfileImageCard({
               <Camera className="size-4" />
             )}
           </span>
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept={avatarTypes.join(",")}
-          onChange={handleFileChange}
-          className="hidden"
-        />
+        </FileUploader>
         <p className="text-sm leading-relaxed text-muted-foreground">
           JPG, PNG, GIF or WebP up to {maxSizeMiB} MB.
           <br />

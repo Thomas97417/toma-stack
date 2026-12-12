@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { usePaginatedQuery } from "convex/react";
 import { ArrowUpRight } from "lucide-react";
@@ -56,18 +57,22 @@ export function ImageGallery() {
             ))}
           </div>
         ) : (
-          <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl bg-muted/50 p-5 text-center">
-            <div aria-hidden="true" className="relative my-4 h-[4.75rem] w-24">
-              <div className="absolute inset-0 -rotate-12 rounded-md border bg-secondary shadow-sm" />
-              <div className="absolute inset-0 rotate-6 rounded-md border bg-card p-1.5 pb-3 shadow-md">
-                <div className="landscape-detail size-full rounded-[6px]" />
+          <EmptyState
+            className="min-h-64 rounded-xl bg-muted/50"
+            title="No images yet"
+            description="Uploaded images will appear here."
+            media={
+              <div
+                aria-hidden="true"
+                className="relative my-4 h-[4.75rem] w-24"
+              >
+                <div className="absolute inset-0 -rotate-12 rounded-md border bg-secondary shadow-sm" />
+                <div className="absolute inset-0 rotate-6 rounded-md border bg-card p-1.5 pb-3 shadow-md">
+                  <div className="landscape-detail size-full rounded-[6px]" />
+                </div>
               </div>
-            </div>
-            <p className="font-semibold">No images yet</p>
-            <p className="text-sm text-muted-foreground">
-              Uploaded images will appear here.
-            </p>
-          </div>
+            }
+          />
         )}
         {(status === "CanLoadMore" || status === "LoadingMore") && (
           <Button

@@ -71,15 +71,15 @@ function Settings() {
   const isAppearance = section === "appearance";
 
   return (
-    <div className="page-width grid max-w-[68rem] items-start gap-6 pt-5 pb-14 md:grid-cols-[14rem_minmax(0,1fr)] md:pt-9 lg:gap-10">
+    <div className="mx-auto grid max-w-[68rem] items-start gap-6 pb-14 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10">
       <aside className="overflow-hidden rounded-2xl border bg-card shadow-surface">
         <div
-          className="landscape-detail hidden h-32 md:block"
+          className="landscape-detail hidden h-32 xl:block"
           aria-hidden="true"
         />
         <nav
           aria-label="Settings"
-          className="grid grid-cols-2 gap-1 p-1.5 sm:grid-cols-4 md:grid-cols-1 md:p-2"
+          className="grid grid-cols-2 gap-1 p-1.5 sm:grid-cols-4 xl:grid-cols-1 md:p-2"
         >
           {sections.map(({ title, section: target, icon: Icon }) => (
             <Link
@@ -88,11 +88,11 @@ function Settings() {
               search={target ? { section: target } : {}}
               aria-current={section === target ? "page" : undefined}
               activeOptions={{ exact: true }}
-              className="flex items-center gap-2 rounded-lg px-3 py-3 text-[0.8125rem] font-semibold text-muted-foreground transition-colors hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground sm:justify-center sm:text-sm md:justify-start md:gap-3"
+              className="flex items-center gap-2 rounded-lg px-3 py-3 text-[0.8125rem] font-semibold text-muted-foreground transition-colors hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground sm:justify-center sm:text-sm xl:justify-start md:gap-3"
             >
               <Icon className="size-[18px] shrink-0" />
               {title}
-              <ChevronRight className="ml-auto hidden size-4 md:block" />
+              <ChevronRight className="ml-auto hidden size-4 xl:block" />
             </Link>
           ))}
         </nav>

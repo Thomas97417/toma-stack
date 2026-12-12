@@ -6,14 +6,15 @@ import { TechStack } from "@/components/tech-stack";
 import { buttonVariants } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { appConfig } from "@/lib/app";
+import { publicMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: `${appConfig.name} — ${appConfig.tagline}` },
-      { name: "description", content: appConfig.description },
-    ],
-  }),
+  head: () =>
+    publicMeta(
+      "/",
+      `${appConfig.name} — ${appConfig.tagline}`,
+      appConfig.description,
+    ),
   component: HomeComponent,
 });
 

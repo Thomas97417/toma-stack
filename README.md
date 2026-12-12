@@ -2,6 +2,8 @@
 
 Ce starter associe React, TanStack Start et Convex. Il inclut Better Auth, les emails transactionnels via Resend et une interface construite avec Tailwind CSS et shadcn/ui. Les connexions Google et GitHub, le stockage Cloudflare R2 et les statistiques PostHog sont facultatifs.
 
+Après connexion, ouvrir **Projects** pour explorer un CRUD complet, avec huit exemples facultatifs. Les [instructions de déploiement](docs/deploiement.md) couvrent Convex et le serveur web.
+
 ## Personnaliser un projet
 
 Modifier [`packages/config/app.config.ts`](packages/config/app.config.ts) pour adapter le starter. Vite, l’application et Convex partagent ce fichier. **Toutes ses valeurs sont publiques.**
@@ -22,22 +24,24 @@ Les règles de validation des variables sont regroupées dans [web.ts](packages/
 
 ## Installation et premier démarrage
 
-Le dépôt utilise Bun `1.3.0` et Node.js 22.22.2 ou une version LTS plus récente. Prévoir un compte Convex et un expéditeur configuré dans Resend pour les emails de vérification et de réinitialisation du mot de passe.
+Le dépôt utilise Bun `1.4.5` et Node.js 22.22.2 ou une version LTS plus récente. Prévoir un compte Convex et un expéditeur configuré dans Resend pour les emails de vérification et de réinitialisation du mot de passe.
 
-### 1. Installer les dépendances et initialiser Convex
+### 1. Installer les dépendances et préparer la configuration
 
 Depuis la racine du dépôt, exécuter les commandes suivantes.
 
 ```bash
 bun install
-bun run dev:setup
+bun run setup
 ```
 
-Suivre les instructions de la CLI pour choisir ou créer un projet Convex. La CLI gère la cible du déploiement dans `packages/backend/.env.local` via `CONVEX_DEPLOYMENT`. Conserver ce fichier.
+L’[assistant](scripts/setup.mjs) propose de lancer `bun run dev:setup` si la CLI Convex n’a pas encore configuré le dépôt. La CLI gère la cible dans `packages/backend/.env.local` via `CONVEX_DEPLOYMENT`. Conserver ce fichier.
+
+L’assistant prépare le frontend à partir des URL saisies. Pour un déploiement vierge, il peut aussi générer un secret dans `packages/backend/.env`. Il conserve les fichiers existants et laisse l’import des secrets à l’étape 3. Pour une configuration manuelle, lancer `bun run dev:setup` après l’installation puis suivre les étapes ci-dessous.
 
 ### 2. Configurer le frontend
 
-Copier [`apps/web/.env.example`](apps/web/.env.example) puis remplacer les deux URL par celles du même déploiement Convex.
+Si le frontend a déjà été configuré par l’assistant, vérifier les URL. Sinon, copier [`apps/web/.env.example`](apps/web/.env.example) puis renseigner les URL du même déploiement Convex.
 
 ```bash
 cp -n apps/web/.env.example apps/web/.env
@@ -45,6 +49,7 @@ cp -n apps/web/.env.example apps/web/.env
 
 - `VITE_CONVEX_URL` correspond au backend Convex (`.convex.cloud`).
 - `VITE_CONVEX_SITE_URL` correspond aux routes HTTP de Convex (`.convex.site`), notamment pour l’authentification.
+- `VITE_SITE_URL` correspond à l’origine du **frontend**. La définir en production pour les URL canoniques, le partage et le sitemap. Si elle est vide, le serveur utilise l’origine de la requête.
 
 Toutes les variables préfixées par `VITE_` sont accessibles au navigateur. Garder les secrets exclusivement côté backend. Les fichiers locaux `.env` et `.env.local` sont ignorés par Git.
 
@@ -60,7 +65,7 @@ Le modèle [`packages/backend/.env.example`](packages/backend/.env.example) list
 | `RESEND_API_KEY` | Clé API Resend |
 | `EMAIL_FROM` | Expéditeur autorisé dans Resend, par exemple `Toma Stack <bonjour@example.com>` |
 
-Pour un **nouveau déploiement**, on peut aussi importer les variables avec la CLI. Commencer par copier le modèle.
+Pour un **nouveau déploiement**, on peut aussi importer les variables avec la CLI. Si l’assistant n’a pas préparé le fichier, commencer par copier le modèle.
 
 ```bash
 cp -n packages/backend/.env.example packages/backend/.env
@@ -81,6 +86,29 @@ bun run dev
 ```
 
 Cette commande lance le frontend et le backend Convex en développement. Ouvrir [http://localhost:3001](http://localhost:3001). Redémarrer Vite après une modification de `apps/web/.env`.
+
+## Reprendre l’exemple Projects
+
+Se connecter puis ouvrir `/projects`. Choisir **New project** ou **Add sample projects**. L’ajout des exemples est volontaire et disponible uniquement si le compte ne contient aucun projet. Chaque exemple peut ensuite être modifié ou supprimé. Le raccourci **⌘ K** ou **Ctrl K** ouvre la navigation rapide.
+
+| Besoin | Point de départ |
+| --- | --- |
+| Définir les champs et les index | [Schéma Convex](packages/backend/convex/schema.ts) et [validation commune](packages/backend/convex/lib/projectFields.ts) |
+| Lire et modifier les données | [Fonctions Projects](packages/backend/convex/projects.ts) |
+| Adapter les exemples | [Données de démonstration](packages/backend/convex/lib/demoProjects.ts) |
+| Créer une page privée | [Route Projects](apps/web/src/routes/_authenticated/projects.tsx) et [navigation](apps/web/src/components/workspace/navigation.ts) |
+| Afficher et éditer les lignes | [Liste et formulaire](apps/web/src/components/projects) et [composants réutilisables](apps/web/src/components/ui) |
+| Publier des notifications | [Fonctions Convex](packages/backend/convex/notifications.ts) et [centre de notifications](apps/web/src/components/workspace/notification-center.tsx) |
+
+Convex déduit le propriétaire de la session et contrôle les droits à chaque écriture. La recherche porte sur le nom et la description. Le filtre de statut et le propriétaire sont appliqués dans les index avant la pagination. Les abonnements actualisent les pages déjà chargées. Le champ `updatedAt` empêche un formulaire ancien d’écraser une modification plus récente.
+
+Chaque compte conserve les 30 dernières notifications de projet avec leur état de lecture. La suppression du compte lance le nettoyage des projets et des notifications par lots, indépendamment du stockage des images.
+
+## SEO et partage
+
+L’accueil utilise [publicMeta](apps/web/src/lib/seo.ts) pour l’URL canonique, Open Graph et les cartes de partage. Le serveur publie `/robots.txt` et `/sitemap.xml`. Le sitemap inclut les pages statiques publiques à la racine des routes ou sous `_public/`. Ajouter explicitement les futures URL dynamiques publiques si nécessaire. Les espaces `_authenticated` et `_guest` envoient la directive `noindex, nofollow`.
+
+Vite génère les icônes PNG, le manifeste et l’aperçu `/generated/share.png` à partir de la configuration publique et des fichiers locaux dans `apps/web/public`. Après avoir changé le logo, le nom ou le paysage, relancer Vite ou la compilation. Le [générateur](apps/web/plugins/brand-assets.ts) recrée ces fichiers ignorés par Git.
 
 ## Services complémentaires
 
@@ -142,6 +170,10 @@ Utiliser la clé publique du projet destinée au SDK web et l’hôte indiqué p
 
 ## Dépannage
 
+### Erreur `CouldntReadCurrentDirectory` avec Bun sur macOS
+
+Si le dépôt est accessible mais que la lecture d’un dossier parent est restreinte, certaines anciennes versions de Bun échouent avant même de lancer Turbo. Vérifier `bun --version` et `which -a bun` dans le terminal utilisé pour démarrer le projet. La version `1.4.5` fonctionne dans ce cas. Suivre les [instructions de mise à jour de Bun](https://bun.com/docs/installation#upgrading) adaptées au mode d’installation. Si Vite signale ensuite une instance déjà active, arrêter cette session avec `Ctrl+C` dans le terminal d’origine avant de relancer `bun run dev`.
+
 ### Variable Convex manquante ou origine invalide
 
 Le message `Missing or invalid Convex variables` indique les champs à corriger sur le déploiement. La configuration d’authentification est validée à son utilisation et celle de Resend lors d’un envoi.
@@ -177,11 +209,13 @@ Exécuter ces commandes depuis la racine du dépôt.
 | Commande             | Description                                                  |
 | -------------------- | ------------------------------------------------------------ |
 | `bun install`        | Installer les dépendances du monorepo                        |
+| `bun run setup`      | Préparer la configuration locale de manière interactive     |
 | `bun run dev:setup`  | Configurer le projet Convex lors de la première installation |
 | `bun run dev`        | Lancer le frontend et le backend en développement            |
 | `bun run dev:web`    | Lancer uniquement le frontend                                |
 | `bun run dev:server` | Lancer uniquement le backend Convex en développement         |
 | `bun run build`      | Construire l’application pour la production                  |
+| `bun run start`      | Servir la compilation avec le serveur SSR de production       |
 | `bun run check-types` | Vérifier les types du frontend, de Convex et de l’environnement |
 | `bun run --filter web test:auth` | Compiler le site et tester les redirections SSR sans contacter Convex |
 | `bun test packages/backend/tests` | Tester les règles de validation des images et de limitation des requêtes sans service externe |

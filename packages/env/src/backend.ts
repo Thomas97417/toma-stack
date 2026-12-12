@@ -2,6 +2,7 @@ import { z } from "zod";
 import { httpUrl } from "./url";
 
 const value = z.string().trim().min(1);
+const emailAddress = z.email();
 
 export const authSchema = z.object({
   SITE_URL: httpUrl,
@@ -9,12 +10,16 @@ export const authSchema = z.object({
     (url) => (url === "" ? undefined : url),
     httpUrl.optional(),
   ),
-  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_SECRET: z.string().refine((secret) => secret.trim().length >= 32),
 });
 
 export const emailSchema = z.object({
   RESEND_API_KEY: value,
-  EMAIL_FROM: value,
+  // Resend accepts either a mailbox or a name followed by <mailbox>.
+  EMAIL_FROM: value.refine((sender) => {
+    const mailbox = /^[^<>\r\n]+<([^<>\r\n]+)>$/.exec(sender)?.[1];
+    return emailAddress.safeParse(mailbox ?? sender).success;
+  }),
 });
 
 export const providerSchema = z.object({

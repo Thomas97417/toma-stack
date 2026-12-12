@@ -1,6 +1,6 @@
 import { pageMeta } from "@/lib/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Settings, Upload } from "lucide-react";
+import { ArrowUpRight, FolderKanban, Settings, Upload } from "lucide-react";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import { BackendStatus } from "@/components/backend-status";
 import { QuickStart } from "@/components/dashboard/quick-start";
@@ -21,7 +21,7 @@ function Dashboard() {
   const firstName = user.name.trim().split(/\s+/)[0];
 
   return (
-    <div className="page-width max-w-[68rem] pb-14">
+    <div className="mx-auto max-w-[68rem] pb-14">
       <section className="landscape landscape-compact rounded-3xl px-[5%] pt-8 ring-1 ring-foreground/5 ring-inset min-[55.01rem]:py-10">
         <BackendStatus />
         <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-[-0.05em] min-[55.01rem]:max-w-[55%] sm:text-5xl">
@@ -38,10 +38,20 @@ function Dashboard() {
           )}
         </h1>
         <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+          <Link
+            to="/projects"
+            className={buttonVariants({ className: "max-sm:px-3" })}
+          >
+            <FolderKanban />
+            Projects
+          </Link>
           {uploads && (
             <Link
               to="/upload"
-              className={buttonVariants({ className: "max-sm:px-3" })}
+              className={buttonVariants({
+                variant: "outline",
+                className: "max-sm:px-3",
+              })}
             >
               <Upload />{" "}
               <span>

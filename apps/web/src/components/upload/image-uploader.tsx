@@ -5,7 +5,8 @@ import {
 } from "@my-better-t-app/backend/convex/lib/imagePolicy";
 import { useAction } from "convex/react";
 import { CloudUpload, Loader2, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { FileUploader } from "@/components/ui/file-uploader";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -15,18 +16,9 @@ import { imageError, uploadError } from "@/lib/images";
 
 export function ImageUploader() {
   const upload = useAction(api.r2.upload);
-  const input = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<File | null>(null);
-  const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const preview = useImagePreview(selected);
-
-  function choose(file?: File) {
-    if (!file || uploading) return;
-    const error = imageError(file, "gallery");
-    if (error) return toast.error(error);
-    setSelected(file);
-  }
 
   async function handleUpload() {
     if (!selected || uploading) return;
@@ -92,50 +84,31 @@ export function ImageUploader() {
             </Button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => input.current?.click()}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              if (event.dataTransfer.files.length > 1) {
-                toast.error("Please select one image at a time.");
-                return;
-              }
-              choose(event.dataTransfer.files[0]);
-            }}
-            data-dragging={dragging}
+          <FileUploader
+            accept={galleryTypes}
+            label="Choose image"
+            validate={(file) => imageError(file, "gallery")}
+            onSelect={setSelected}
             className="flex min-h-64 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/40 bg-secondary/40 p-5 text-center transition-colors hover:bg-secondary/80 data-[dragging=true]:border-primary data-[dragging=true]:bg-secondary [&>*]:pointer-events-none"
           >
-            <span className="mb-2 grid size-14 place-items-center rounded-full bg-card text-primary shadow-surface">
-              <CloudUpload className="size-7" />
-            </span>
-            <span className="font-semibold">
-              {dragging ? "Drop your image here" : "Drag and drop an image"}
-            </span>
-            <span className="text-[0.8125rem] text-muted-foreground">
-              JPG, PNG or WebP up to {maxSizeMiB} MB
-            </span>
-            <span className={buttonVariants({ className: "mt-3" })}>
-              Choose image
-            </span>
-          </button>
+            {(dragging) => (
+              <>
+                <span className="mb-2 grid size-14 place-items-center rounded-full bg-card text-primary shadow-surface">
+                  <CloudUpload className="size-7" />
+                </span>
+                <span className="font-semibold">
+                  {dragging ? "Drop your image here" : "Drag and drop an image"}
+                </span>
+                <span className="text-[0.8125rem] text-muted-foreground">
+                  JPG, PNG or WebP up to {maxSizeMiB} MB
+                </span>
+                <span className={buttonVariants({ className: "mt-3" })}>
+                  Choose image
+                </span>
+              </>
+            )}
+          </FileUploader>
         )}
-        <input
-          type="file"
-          ref={input}
-          accept={galleryTypes.join(",")}
-          hidden
-          onChange={(e) => {
-            choose(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
       </CardContent>
     </Card>
   );

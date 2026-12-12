@@ -22,7 +22,7 @@
 
 ## Commandes
 
-- `bun install` installe les dépendances du monorepo. La version déclarée est Bun `1.3.0`.
+- `bun install` installe les dépendances du monorepo. La version déclarée est Bun `1.4.5`.
 - `bun run dev` lance le frontend et le backend depuis la racine. Le [README](README.md) décrit la première configuration de Convex avec `bun run dev:setup`.
 - `bun run build` compile le projet. Si le backend Convex est modifié, vérifier ses types avec `bunx --bun tsc --project packages/backend/convex/tsconfig.json --noEmit` depuis la racine.
 

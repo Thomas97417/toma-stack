@@ -16,6 +16,7 @@
 /out/
 /build/
 /dist/
+/public/generated/
 .vinxi
 .output
 .react-router/

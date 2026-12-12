@@ -20,7 +20,7 @@ function UploadPage() {
   if (!uploads) return <Navigate to="/dashboard" replace />;
 
   return (
-    <div className="page-width max-w-[62rem] pt-5 pb-14 md:pt-9">
+    <div className="mx-auto max-w-[62rem] pb-14">
       <h1 className="text-4xl font-bold tracking-[-0.05em] md:text-[2.625rem]">
         Image library
       </h1>
@@ -28,7 +28,7 @@ function UploadPage() {
         Your private gallery holds up to {galleryLimit} images, {maxSizeMiB} MB
         each.
       </p>
-      <div className="mt-8 grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <ImageUploader />
         <ImageGallery />
       </div>

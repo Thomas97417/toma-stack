@@ -57,6 +57,18 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     links: [
       { rel: "icon", href: appConfig.logo },
       {
+        rel: "icon",
+        href: "/generated/icon-32.png",
+        sizes: "32x32",
+        type: "image/png",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "/generated/icon-180.png",
+        sizes: "180x180",
+      },
+      { rel: "manifest", href: "/generated/site.webmanifest" },
+      {
         rel: "preload",
         as: "font",
         type: "font/woff2",

@@ -8,6 +8,11 @@ import {
 import { useCurrentUser } from "@/hooks/use-current-user";
 
 export const Route = createFileRoute("/_guest")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  headers: () => ({
+    "X-Robots-Tag": "noindex, nofollow",
+    "Cache-Control": "private, no-store",
+  }),
   beforeLoad: ({ context }) => {
     if (import.meta.env.SSR && context.initialToken) {
       throw redirect({ to: "/dashboard" });

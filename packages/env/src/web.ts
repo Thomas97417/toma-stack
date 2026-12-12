@@ -7,6 +7,7 @@ export const env = createEnv({
   client: {
     VITE_CONVEX_URL: httpUrl,
     VITE_CONVEX_SITE_URL: httpUrl,
+    VITE_SITE_URL: httpUrl.optional(),
     VITE_PUBLIC_POSTHOG_KEY: z.string().trim().min(1).optional(),
     VITE_PUBLIC_POSTHOG_HOST: httpUrl.optional(),
   },

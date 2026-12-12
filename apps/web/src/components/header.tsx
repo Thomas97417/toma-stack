@@ -1,7 +1,13 @@
-import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
+import {
+  Link,
+  useLocation,
+  useRouteContext,
+  useMatches,
+} from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
-import { useFeatures } from "@/hooks/use-features";
+import { useWorkspacePages } from "./workspace/navigation";
+import { CommandPalette } from "./workspace/command-palette";
 import { appConfig } from "@/lib/app";
 import { Resources } from "./resources";
 import { Skeleton } from "./ui/skeleton";
@@ -14,7 +20,11 @@ const navLink =
 
 export default function Header() {
   const user = useCurrentUser();
-  const { uploads } = useFeatures();
+  const pages = useWorkspacePages();
+  const inWorkspace = useMatches({
+    select: (matches) =>
+      matches.some((match) => match.routeId === "/_authenticated"),
+  });
   const initialSession = useRouteContext({
     from: "__root__",
     select: (context) => Boolean(context?.initialToken),
@@ -23,8 +33,9 @@ export default function Header() {
   const onSignIn = useLocation({
     select: (location) => location.pathname === "/sign-in",
   });
+  if (inWorkspace) return null;
   return (
-    <header className="page-width flex h-18 items-center justify-between gap-2 md:grid md:h-22 md:grid-cols-[1fr_auto_1fr]">
+    <header className="page-width flex h-18 items-center justify-between gap-2 md:h-22 lg:grid lg:grid-cols-[1fr_auto_1fr]">
       <a
         href="#main"
         className="sr-only z-50 bg-card focus:not-sr-only focus:absolute focus:p-3"
@@ -42,21 +53,16 @@ export default function Header() {
         />
         {appConfig.name}
       </Link>
-      <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+      <nav
+        aria-label="Main"
+        className="hidden items-center gap-5 lg:flex xl:gap-8"
+      >
         {user || accountPending ? (
-          <>
-            <Link to="/dashboard" className={navLink}>
-              Dashboard
+          pages.map(({ title, to }) => (
+            <Link key={to} to={to} className={navLink}>
+              {title}
             </Link>
-            {uploads && (
-              <Link to="/upload" className={navLink}>
-                Upload
-              </Link>
-            )}
-            <Link to="/settings" className={navLink}>
-              Settings
-            </Link>
-          </>
+          ))
         ) : (
           <>
             <Link
@@ -79,6 +85,7 @@ export default function Header() {
         )}
       </nav>
       <div className="flex items-center justify-end min-[365px]:gap-1 sm:gap-3">
+        <CommandPalette compact />
         <ModeToggle />
         {accountPending ? (
           <Skeleton className="size-11 rounded-full sm:w-32" />

@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { LogOut, Settings, Upload, User } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import { useFeatures } from "@/hooks/use-features";
+import { useWorkspacePages } from "./workspace/navigation";
 
 import { Button } from "./ui/button";
 
@@ -21,7 +21,7 @@ export default function UserMenu({
   user: { name: string; email: string };
 }) {
   const navigate = useNavigate();
-  const { uploads } = useFeatures();
+  const pages = useWorkspacePages();
 
   return (
     <DropdownMenu>
@@ -58,20 +58,11 @@ export default function UserMenu({
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>
-            <User className="size-4" />
-            Dashboard
-          </DropdownMenuItem>
-          {uploads && (
-            <DropdownMenuItem onClick={() => navigate({ to: "/upload" })}>
-              <Upload className="size-4" />
-              Upload
+          {pages.map(({ to, title, Icon }) => (
+            <DropdownMenuItem key={to} onClick={() => navigate({ to })}>
+              <Icon /> {title}
             </DropdownMenuItem>
-          )}
-          <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
-            <Settings className="size-4" />
-            Settings
-          </DropdownMenuItem>
+          ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem

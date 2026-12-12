@@ -6,6 +6,7 @@ import {
   useMatches,
 } from "@tanstack/react-router";
 
+import { Workspace } from "@/components/workspace/workspace";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/hooks/use-current-user";
 
@@ -14,6 +15,11 @@ function guestDestination(pathname: string) {
 }
 
 export const Route = createFileRoute("/_authenticated")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  headers: () => ({
+    "X-Robots-Tag": "noindex, nofollow",
+    "Cache-Control": "private, no-store",
+  }),
   beforeLoad: ({ context, location }) => {
     if (import.meta.env.SSR && !context.initialToken) {
       throw redirect({ to: guestDestination(location.pathname) });
@@ -43,5 +49,9 @@ function AuthenticatedLayout() {
   if (user === null) {
     return <Navigate to={guestDestination(pathname)} replace />;
   }
-  return <Outlet key={user._id} />;
+  return (
+    <Workspace key={user._id}>
+      <Outlet />
+    </Workspace>
+  );
 }

@@ -29,7 +29,7 @@ export function Resources({ mobile = false }: { mobile?: boolean }) {
               aria-label="Navigation"
               size="icon-sm"
               variant="ghost"
-              className="md:hidden"
+              className="lg:hidden"
             />
           ) : (
             <button className="hidden cursor-pointer items-center gap-1.5 text-[0.9375rem] font-medium text-muted-foreground hover:text-foreground md:flex" />

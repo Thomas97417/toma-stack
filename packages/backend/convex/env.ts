@@ -9,9 +9,16 @@ import { ConvexError } from "convex/values";
 import type { z } from "zod";
 import { query } from "./_generated/server";
 
+// Convex resolves process.env[key] even when `key in process.env` is false.
+// Give Zod a plain object containing only the fields for this service.
+function parseEnv<T extends z.ZodObject>(schema: T) {
+  const entries = Object.keys(schema.shape).map((key) => [key, process.env[key]]);
+  return schema.safeParse(Object.fromEntries(entries));
+}
+
 // Validate at point of use so an empty deployment can run dev:setup.
 function required<T extends z.ZodObject>(schema: T): z.output<T> {
-  const result = schema.safeParse(process.env);
+  const result = parseEnv(schema);
   if (result.success) return result.data;
   const fields = result.error.issues.map((issue) => issue.path.join("."));
   throw new Error(`Missing or invalid Convex variables: ${fields.join(", ")}`);
@@ -46,9 +53,7 @@ export function socialProviders() {
 }
 
 function uploadsEnabled() {
-  return (
-    appConfig.features.uploads && storageSchema.safeParse(process.env).success
-  );
+  return appConfig.features.uploads && parseEnv(storageSchema).success;
 }
 
 export function requireUploads() {

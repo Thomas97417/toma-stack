@@ -22,6 +22,9 @@ export const authComponent = createClient<DataModel>(components.betterAuth, {
   triggers: {
     user: {
       onDelete: async (ctx, user) => {
+        await ctx.scheduler.runAfter(0, internal.projects.purgeAccount, {
+          ownerId: user._id,
+        });
         await ctx.scheduler.runAfter(0, internal.imageLifecycle.purgeAccount, {
           ownerId: user._id,
           avatar: user.image ?? undefined,
