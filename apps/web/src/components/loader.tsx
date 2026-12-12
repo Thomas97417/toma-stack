@@ -2,8 +2,12 @@ import { Loader2 } from "lucide-react";
 
 export default function Loader() {
   return (
-    <div className="flex h-full items-center justify-center pt-8">
-      <Loader2 className="animate-spin" />
+    <div
+      role="status"
+      className="flex min-h-[50svh] items-center justify-center"
+    >
+      <Loader2 className="size-8 animate-spin text-primary" />
+      <span className="sr-only">Loading…</span>
     </div>
   );
 }

@@ -40,26 +40,22 @@ export default function DeleteAccountCard() {
   };
 
   return (
-    <SettingsCard className="border-destructive">
+    <SettingsCard className="border-destructive/30">
       <SettingsCardContent>
         <SettingsCardHeader
-          title="Delete Account"
-          description="Permanently delete your account and all associated data. This action cannot be undone."
+          title="Delete account"
+          description="Permanently close your account. This action cannot be undone."
         />
       </SettingsCardContent>
-      <SettingsCardFooter className="bg-destructive/10 dark:bg-destructive/10">
-        <p className="text-sm text-muted-foreground">Proceed with caution.</p>
+      <SettingsCardFooter className="bg-destructive/5 border-destructive/20">
+        <p className="text-sm text-muted-foreground">
+          You will lose access to this account.
+        </p>
         <AlertDialog>
           <AlertDialogTrigger
-            render={
-              <Button
-                size="sm"
-                variant="destructive"
-                className="hover:cursor-pointer"
-              />
-            }
+            render={<Button size="sm" variant="destructive" />}
           >
-            Delete Account
+            Delete account
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -68,14 +64,14 @@ export default function DeleteAccountCard() {
               </AlertDialogMedia>
               <AlertDialogTitle>Delete your account?</AlertDialogTitle>
               <AlertDialogDescription>
-                This action is permanent and cannot be undone. All your data
-                will be deleted immediately.
+                This will permanently delete your account. You won’t be able to
+                sign in again with this account.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction variant="destructive" onClick={handleDelete}>
-                Delete Account
+                Delete account
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

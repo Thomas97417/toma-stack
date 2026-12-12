@@ -1,55 +1,98 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { Resources } from "./resources";
 import { Skeleton } from "./ui/skeleton";
-
-import UserMenu from "./user-menu";
 import { ModeToggle } from "./mode-toggle";
 import { buttonVariants } from "./ui/button";
+import UserMenu from "./user-menu";
 
-const linkStyles =
-  "text-sm text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground [&.active]:font-medium";
+const navLink =
+  "relative py-2 text-[0.9375rem] font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-1 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-sunset";
 
 export default function Header() {
   const user = useCurrentUser();
-
+  const initialSession = useRouteContext({
+    from: "__root__",
+    select: (context) => Boolean(context?.initialToken),
+  });
+  const accountPending = initialSession && user === undefined;
+  const onSignIn = useLocation({
+    select: (location) => location.pathname === "/sign-in",
+  });
   return (
-    <header className="border-b">
-      <div className="flex h-12 items-center justify-between px-4">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="text-base font-semibold tracking-tight">
-            Toma Stack
-          </Link>
-          <nav className="flex items-center gap-4">
-            {user && (
-              <>
-                <Link to="/dashboard" className={linkStyles}>
-                  Dashboard
-                </Link>
-                <Link to="/settings" className={linkStyles}>
-                  Settings
-                </Link>
-                <Link to="/upload" className={linkStyles}>
-                  Upload
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-        <div className="flex items-center gap-2">
-          <ModeToggle />
-          {user === undefined ? (
-            <Skeleton className="h-9 w-20" />
-          ) : user ? (
-            <UserMenu user={user} />
-          ) : (
-            <Link
-              to="/sign-in"
-              className={buttonVariants({ variant: "outline" })}
-            >
-              Login
+    <header className="page-width flex h-18 items-center justify-between gap-2 md:grid md:h-22 md:grid-cols-[1fr_auto_1fr]">
+      <a
+        href="#main"
+        className="sr-only z-50 bg-card focus:not-sr-only focus:absolute focus:p-3"
+      >
+        Skip to content
+      </a>
+      <Link
+        to="/"
+        className="inline-flex w-fit items-center gap-1 whitespace-nowrap text-[1.05rem] font-extrabold min-[365px]:gap-1.5 min-[365px]:text-xl tracking-[-0.055em] sm:text-[1.4rem]"
+      >
+        <img
+          src="/toma.svg"
+          alt=""
+          className="size-7 min-[365px]:size-9 sm:size-10 dark:brightness-[2.4] dark:saturate-50"
+        />
+        Toma Stack
+      </Link>
+      <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+        {user || accountPending ? (
+          <>
+            <Link to="/dashboard" className={navLink}>
+              Dashboard
             </Link>
-          )}
-        </div>
+            <Link to="/upload" className={navLink}>
+              Upload
+            </Link>
+            <Link to="/settings" className={navLink}>
+              Settings
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link
+              to="/"
+              activeOptions={{ exact: true, includeHash: true }}
+              className={navLink}
+            >
+              Home
+            </Link>
+            <Link
+              to="/"
+              hash="stack"
+              activeOptions={{ exact: true, includeHash: true }}
+              className={navLink}
+            >
+              Tech stack
+            </Link>
+            <Resources />
+          </>
+        )}
+      </nav>
+      <div className="flex items-center justify-end min-[365px]:gap-1 sm:gap-3">
+        <ModeToggle />
+        {accountPending ? (
+          <Skeleton className="size-11 rounded-full sm:w-32" />
+        ) : user ? (
+          <UserMenu user={user} />
+        ) : (
+          <>
+            <Link
+              to={onSignIn ? "/sign-up" : "/sign-in"}
+              className={buttonVariants({
+                className: "h-10 px-3 min-[365px]:px-4 sm:px-5",
+              })}
+            >
+              {onSignIn ? "Sign up" : "Sign in"}{" "}
+              <ArrowUpRight className="hidden sm:block" />
+            </Link>
+            <Resources mobile />
+          </>
+        )}
       </div>
     </header>
   );

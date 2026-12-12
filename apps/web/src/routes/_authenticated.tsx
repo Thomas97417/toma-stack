@@ -31,10 +31,10 @@ function AuthenticatedLayout() {
   if (user === undefined) {
     return (
       <div
-        className="mx-auto flex max-w-2xl flex-col gap-6 p-4"
+        className="page-width flex max-w-[68rem] flex-col gap-6 py-6"
         aria-busy="true"
       >
-        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-56 w-full rounded-3xl" />
         <Skeleton className="h-32 w-full" />
         <Skeleton className="h-32 w-full" />
       </div>

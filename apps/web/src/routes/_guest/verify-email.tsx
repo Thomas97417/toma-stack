@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import VerifyEmailForm from "@/components/verify-email-form";
+import { EmailLinkForm } from "@/components/auth/email-link-form";
 
 export const Route = createFileRoute("/_guest/verify-email")({
   head: () => ({
@@ -15,5 +15,5 @@ export const Route = createFileRoute("/_guest/verify-email")({
 });
 
 function RouteComponent() {
-  return <VerifyEmailForm />;
+  return <EmailLinkForm purpose="verify" />;
 }

@@ -25,19 +25,30 @@ export default function UserMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" className="flex items-center gap-2 px-2" />
+          <Button
+            aria-label={user.name + " account menu"}
+            variant="outline"
+            className="px-1 sm:pr-4"
+          />
         }
       >
-        <span className="hidden text-sm font-medium sm:inline-block">
+        <span
+          aria-hidden="true"
+          data-initial={user.name.trim().slice(0, 1) || user.email.slice(0, 1)}
+          className="grid size-[34px] place-items-center rounded-full bg-secondary font-bold uppercase text-secondary-foreground before:content-[attr(data-initial)]"
+        />
+        <span className="hidden max-w-28 truncate text-sm font-medium sm:inline-block">
           {user.name}
         </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 bg-card">
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium leading-none">{user.name}</p>
-              <p className="text-muted-foreground text-xs leading-none">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {user.name}
+              </p>
+              <p className="truncate text-muted-foreground text-xs">
                 {user.email}
               </p>
             </div>
@@ -46,15 +57,15 @@ export default function UserMenu({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>
-            <User className="mr-2 size-4" />
+            <User className="size-4" />
             Dashboard
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => navigate({ to: "/upload" })}>
-            <Upload className="mr-2 size-4" />
+            <Upload className="size-4" />
             Upload
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
-            <Settings className="mr-2 size-4" />
+            <Settings className="size-4" />
             Settings
           </DropdownMenuItem>
         </DropdownMenuGroup>
@@ -69,7 +80,7 @@ export default function UserMenu({
             });
           }}
         >
-          <LogOut className="mr-2 size-4" />
+          <LogOut className="size-4" />
           Sign Out
         </DropdownMenuItem>
       </DropdownMenuContent>

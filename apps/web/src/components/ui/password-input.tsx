@@ -1,48 +1,41 @@
-import { useState } from "react";
-import { Input } from "./input";
+import { useState, type ComponentProps } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Input } from "./input";
+import { Button } from "./button";
 
 export default function PasswordInput({
-  id,
-  placeholder,
-  autoComplete,
-  value,
-  onBlur,
-  onChange,
   className,
-}: {
-  id: string;
-  placeholder: string;
-  autoComplete: string;
-  value: string;
-  onBlur: () => void;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  className?: string;
-}) {
+  id,
+  ...props
+}: ComponentProps<typeof Input>) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className={cn("relative w-full", className)}>
+    <div className="relative w-full">
       <Input
         id={id}
-        type={visible ? "text" : "password"}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
+        name={id}
         required
-        value={value}
-        onBlur={onBlur}
-        onChange={onChange}
-        className="bg-transparent pr-9"
+        className={cn("pr-12", className)}
+        {...props}
+        type={visible ? "text" : "password"}
       />
-      <button
+      <Button
         type="button"
-        tabIndex={-1}
-        className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer transition-colors"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-controls={id}
+        className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground"
         onClick={() => setVisible((v) => !v)}
       >
-        {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-      </button>
+        {visible ? (
+          <EyeOff className="size-[18px]" />
+        ) : (
+          <Eye className="size-[18px]" />
+        )}
+      </Button>
     </div>
   );
 }

@@ -1,169 +1,98 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpRight, Settings, Upload } from "lucide-react";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  Settings,
-  Shield,
-  Upload,
-  Zap,
-  CircleCheck,
-  Database,
-  Lock,
-  BarChart3,
-  HardDrive,
-} from "lucide-react";
+import { BackendStatus } from "@/components/backend-status";
+import { QuickStart } from "@/components/dashboard/quick-start";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { tools } from "@/lib/stack";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — Toma Stack" },
-      {
-        name: "description",
-        content: "Your personal dashboard overview.",
-      },
+      { name: "description", content: "Your personal dashboard overview." },
     ],
   }),
-  component: RouteComponent,
+  component: Dashboard,
 });
 
-function RouteComponent() {
+function Dashboard() {
   const user = useAuthenticatedUser();
+  const firstName = user.name.trim().split(/\s+/)[0];
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-8">
-      {/* Header */}
-      <div className="flex flex-col gap-1 pb-8">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Welcome back, {user.name}
+    <div className="page-width max-w-[68rem] pb-14">
+      <section className="landscape landscape-compact rounded-3xl px-[5%] pt-8 ring-1 ring-foreground/5 ring-inset min-[55.01rem]:py-10">
+        <BackendStatus />
+        <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-[-0.05em] min-[55.01rem]:max-w-[55%] sm:text-5xl">
+          Welcome back
+          {firstName ? (
+            <>
+              ,{" "}
+              <em className="block font-serif font-medium break-words text-sunset">
+                {firstName}.
+              </em>
+            </>
+          ) : (
+            "."
+          )}
         </h1>
-        <p className="text-muted-foreground text-sm">
-          Here's an overview of your account.
-        </p>
-      </div>
-
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+          <Link
+            to="/upload"
+            className={buttonVariants({ className: "max-sm:px-3" })}
+          >
+            <Upload />{" "}
+            <span>
+              Upload<span className="hidden sm:inline"> image</span>
+            </span>
+          </Link>
+          <Link
+            to="/settings"
+            className={buttonVariants({
+              variant: "outline",
+              className: "max-sm:px-3",
+            })}
+          >
+            <Settings /> Settings
+          </Link>
+        </div>
+      </section>
+      <div className="mt-6 grid gap-5 md:grid-cols-2">
+        <QuickStart />
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
-                <Shield className="size-4" />
-              </div>
-              <CardTitle>Account</CardTitle>
-            </div>
-            <CardDescription>
-              Manage your profile, email, and password.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link to="/settings">
-              <Button
-                variant="outline"
-                size="sm"
-                className="hover:cursor-pointer"
-              >
-                <Settings className="size-3.5" />
-                Settings
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
-                <Zap className="size-4" />
-              </div>
-              <CardTitle>Quick start</CardTitle>
-            </div>
-            <CardDescription>
-              This is a starter template. Start building your app from here.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground text-xs">
-              Edit{" "}
-              <code className="bg-muted rounded px-1 py-0.5 text-[0.7rem]">
-                src/routes/dashboard.tsx
-              </code>{" "}
-              to customize this page.
+            <h2 className="text-xl font-bold">Your services</h2>
+            <p className="text-sm text-muted-foreground">
+              Open the documentation for each integration.
             </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
-                <Upload className="size-4" />
-              </div>
-              <CardTitle>Storage</CardTitle>
-            </div>
-            <CardDescription>
-              Upload and manage files with Cloudflare R2.
-            </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Link to="/upload">
-              <Button
-                variant="outline"
-                size="sm"
-                className="hover:cursor-pointer"
-              >
-                <Upload className="size-3.5" />
-                Upload files
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-green-500/10 text-green-600 dark:text-green-400">
-                  <CircleCheck className="size-4" />
-                </div>
-                <CardTitle>Status</CardTitle>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-0.5 text-[0.65rem] font-medium text-green-600 dark:text-green-400">
-                <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-75" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-green-500" />
-                </span>
-                Operational
-              </span>
-            </div>
-            <CardDescription>All services are running.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-2.5 text-xs">
-              {[
-                { icon: Lock, label: "Authentication", value: "Better Auth" },
-                { icon: Database, label: "Database", value: "Convex" },
-                { icon: BarChart3, label: "Analytics", value: "PostHog" },
-                { icon: HardDrive, label: "Storage", value: "Cloudflare R2" },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-center justify-between">
-                  <span className="text-muted-foreground flex items-center gap-2">
-                    <Icon className="size-3" />
-                    {label}
+          <CardContent className="divide-y">
+            {tools
+              .filter((tool) => tool.service)
+              .map(({ service, name, url, icon }) => (
+                <a
+                  key={name}
+                  className="group flex flex-wrap items-center gap-2 py-3 text-sm first:pt-0 last:pb-0 sm:gap-3"
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img
+                    src={"/logos/" + icon + ".svg"}
+                    alt=""
+                    className="size-6 rounded-[6px] object-contain"
+                  />
+                  <span className="font-semibold group-hover:underline">
+                    {name}
                   </span>
-                  <span className="text-green-600 dark:text-green-400 flex items-center gap-1.5">
-                    <CircleCheck className="size-3" />
-                    {value}
+                  <span className="ml-auto text-xs text-muted-foreground sm:text-sm">
+                    {service}
                   </span>
-                </div>
+                  <ArrowUpRight className="size-4 text-muted-foreground" />
+                </a>
               ))}
-            </div>
           </CardContent>
         </Card>
       </div>

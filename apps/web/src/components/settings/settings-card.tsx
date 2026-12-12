@@ -1,53 +1,37 @@
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 
 export function SettingsCard({
-  children,
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return <Card className={cn("gap-0 py-0", className)} {...props} />;
+}
+
+export function SettingsCardContent({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("flex flex-col gap-5 p-5 sm:p-7", className)}
+      {...props}
+    />
+  );
+}
+
+export function SettingsCardFooter({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex w-full flex-col items-start rounded-lg border border-border bg-card",
+        "flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 py-4 sm:px-7",
         className,
       )}
       {...props}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function SettingsCardContent({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex w-full flex-col gap-4 p-6", className)}>
-      {children}
-    </div>
-  );
-}
-
-export function SettingsCardFooter({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex min-h-14 w-full items-center justify-between rounded-b-lg border-t border-border bg-muted px-6",
-        className,
-      )}
-    >
-      {children}
-    </div>
+    />
   );
 }
 
@@ -59,9 +43,11 @@ export function SettingsCardHeader({
   description: string;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h2 className="text-lg font-medium">{title}</h2>
-      <p className="text-sm text-muted-foreground">{description}</p>
+    <div className="space-y-1">
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {description}
+      </p>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 
 import {
   SettingsCard,
@@ -15,8 +15,6 @@ import {
   SettingsCardFooter,
   SettingsCardHeader,
 } from "./settings-card";
-
-import PasswordInput from "../ui/password-input";
 
 export default function ChangePasswordCard() {
   const queryClient = useQueryClient();
@@ -71,95 +69,55 @@ export default function ChangePasswordCard() {
         <SettingsCardContent>
           <SettingsCardHeader
             title="Password"
-            description="Change the password associated with your account."
+            description="Changing your password signs you out on all other devices."
           />
-          <div className="flex flex-col gap-3">
-            <form.Field
-              name="currentPassword"
-              children={(field) => (
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="currentPassword">Current password</Label>
-                  <PasswordInput
-                    id="currentPassword"
-                    placeholder="Current password"
-                    autoComplete="current-password"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                  {field.state.meta.errors.map((error) => (
-                    <p
-                      key={error?.message}
-                      className="text-sm text-destructive"
-                    >
-                      {error?.message}
-                    </p>
-                  ))}
-                </div>
+          <form.Field name="currentPassword">
+            {(field) => (
+              <FormField
+                field={field}
+                label="Current password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Current password"
+              />
+            )}
+          </form.Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <form.Field name="newPassword">
+              {(field) => (
+                <FormField
+                  field={field}
+                  label="New password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="New password"
+                />
               )}
-            />
-            <form.Field
-              name="newPassword"
-              children={(field) => (
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="newPassword">New password</Label>
-                  <PasswordInput
-                    id="newPassword"
-                    placeholder="New password"
-                    autoComplete="new-password"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                  {field.state.meta.errors.map((error) => (
-                    <p
-                      key={error?.message}
-                      className="text-sm text-destructive"
-                    >
-                      {error?.message}
-                    </p>
-                  ))}
-                </div>
+            </form.Field>
+            <form.Field name="confirmPassword">
+              {(field) => (
+                <FormField
+                  field={field}
+                  label="Confirm new password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Repeat password"
+                />
               )}
-            />
-            <form.Field
-              name="confirmPassword"
-              children={(field) => (
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="confirmPassword">Confirm new password</Label>
-                  <PasswordInput
-                    id="confirmPassword"
-                    placeholder="Confirm new password"
-                    autoComplete="new-password"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                  {field.state.meta.errors.map((error) => (
-                    <p
-                      key={error?.message}
-                      className="text-sm text-destructive"
-                    >
-                      {error?.message}
-                    </p>
-                  ))}
-                </div>
-              )}
-            />
+            </form.Field>
           </div>
         </SettingsCardContent>
         <SettingsCardFooter>
           <p className="text-sm text-muted-foreground">
-            Password must be at least 8 characters.
+            Use at least 8 characters.
           </p>
           <form.Subscribe>
             {(state) => (
               <Button
                 type="submit"
-                size="sm"
                 disabled={!state.canSubmit || state.isSubmitting}
               >
-                {state.isSubmitting ? "Saving..." : "Save"}
+                {state.isSubmitting ? "Saving…" : "Update password"}
               </Button>
             )}
           </form.Subscribe>

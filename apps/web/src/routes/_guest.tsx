@@ -18,5 +18,20 @@ export const Route = createFileRoute("/_guest")({
 
 function GuestLayout() {
   const user = useCurrentUser();
-  return user ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  if (user) return <Navigate to="/dashboard" replace />;
+  return (
+    <div className="page-width flex min-h-[calc(100svh-5.5rem)] items-start justify-center pb-10 md:items-center md:py-6 lg:pb-16">
+      <div className="grid w-full max-w-[31rem] overflow-hidden rounded-3xl border bg-card shadow-surface lg:max-w-[66rem] lg:grid-cols-[46%_1fr]">
+        <div
+          aria-hidden="true"
+          className="studio h-28 sm:h-36 lg:h-full lg:min-h-[36rem]"
+        />
+        <section className="my-auto px-5 py-8 sm:px-12 sm:py-10 lg:px-14">
+          <div className="mx-auto max-w-[25rem]">
+            <Outlet />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
 }

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import ForgotPasswordForm from "@/components/forgot-password-form";
+import { EmailLinkForm } from "@/components/auth/email-link-form";
 
 export const Route = createFileRoute("/_guest/forgot-password")({
   head: () => ({
@@ -15,5 +15,5 @@ export const Route = createFileRoute("/_guest/forgot-password")({
 });
 
 function RouteComponent() {
-  return <ForgotPasswordForm />;
+  return <EmailLinkForm purpose="reset" />;
 }

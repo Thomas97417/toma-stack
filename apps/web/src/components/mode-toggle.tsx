@@ -1,35 +1,72 @@
-import { Moon, Sun } from "lucide-react";
-
+import { lazy, Suspense, useState } from "react";
+import { Check, CodeXml, Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/components/theme-provider";
 
+const Devtools = import.meta.env.DEV
+  ? lazy(() =>
+      import("@tanstack/react-router-devtools").then((module) => ({
+        default: module.TanStackRouterDevtools,
+      })),
+    )
+  : null;
+
+const themes = [
+  { value: "light", title: "Light", icon: Sun },
+  { value: "dark", title: "Dark", icon: Moon },
+  { value: "system", title: "System", icon: Monitor },
+];
+
 export function ModeToggle() {
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const [showTools, setShowTools] = useState(false);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size="icon" />}>
-        <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-        <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-        <span className="sr-only">Toggle theme</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme("light")}>
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("system")}>
-          System
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="ghost" size="icon" aria-label="Toggle theme" />
+          }
+        >
+          <Sun className="size-5 dark:hidden" />
+          <Moon className="hidden size-5 dark:block" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className={Devtools ? "w-52" : undefined}
+        >
+          {themes.map(({ value, title, icon: Icon }) => (
+            <DropdownMenuItem key={value} onClick={() => setTheme(value)}>
+              <Icon /> {title}
+              {theme === value && (
+                <Check className="ml-auto text-primary" aria-label="Selected" />
+              )}
+            </DropdownMenuItem>
+          ))}
+          {Devtools && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setShowTools(!showTools)}>
+                <CodeXml /> Router devtools{" "}
+                {showTools && <Check className="ml-auto" />}
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {Devtools && showTools && (
+        <Suspense fallback={null}>
+          <Devtools position="bottom-left" initialIsOpen />
+        </Suspense>
+      )}
+    </>
   );
 }

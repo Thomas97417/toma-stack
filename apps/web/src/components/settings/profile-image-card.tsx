@@ -6,14 +6,10 @@ import { Loader2, Camera, User } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 
-import {
-  SettingsCard,
-  SettingsCardContent,
-  SettingsCardFooter,
-  SettingsCardHeader,
-} from "./settings-card";
+import { SettingsCardContent, SettingsCardHeader } from "./settings-card";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+import { useImagePreview } from "@/hooks/use-image-preview";
+import { maxImageBytes, uploadImage } from "@/lib/images";
 
 export default function ProfileImageCard({
   image,
@@ -24,7 +20,8 @@ export default function ProfileImageCard({
   const syncMetadata = useMutation(api.r2.syncMetadata);
   const fileInput = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [pendingPhoto, setFile] = useState<File | null>(null);
+  const preview = useImagePreview(pendingPhoto);
   const [isDragging, setIsDragging] = useState(false);
 
   const metadata = useQuery(
@@ -36,26 +33,22 @@ export default function ProfileImageCard({
 
   const processFile = useCallback(
     async (file: File) => {
+      if (isUploading) return;
       if (!file.type.startsWith("image/")) {
         toast.error("Please select an image file.");
         return;
       }
-      if (file.size > MAX_FILE_SIZE) {
+      if (file.size > maxImageBytes) {
         toast.error("Image must be smaller than 5 MB.");
         return;
       }
 
-      const localUrl = URL.createObjectURL(file);
-      setPreview(localUrl);
+      setFile(file);
       setIsUploading(true);
 
       try {
         const { key, url } = await generateAvatarUploadUrl();
-        await fetch(url, {
-          method: "PUT",
-          headers: { "Content-Type": file.type },
-          body: file,
-        });
+        await uploadImage(url, file);
         await syncMetadata({ key });
         await authClient.updateUser(
           { image: key },
@@ -65,13 +58,13 @@ export default function ProfileImageCard({
             },
             onError: (error) => {
               toast.error(error.error.message);
-              setPreview(null);
+              setFile(null);
             },
           },
         );
       } catch {
         toast.error("Failed to upload image.");
-        setPreview(null);
+        setFile(null);
       } finally {
         setIsUploading(false);
         if (fileInput.current) {
@@ -79,7 +72,7 @@ export default function ProfileImageCard({
         }
       }
     },
-    [generateAvatarUploadUrl, syncMetadata],
+    [generateAvatarUploadUrl, syncMetadata, isUploading],
   );
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -105,71 +98,53 @@ export default function ProfileImageCard({
   }
 
   return (
-    <SettingsCard>
-      <SettingsCardContent>
-        <SettingsCardHeader
-          title="Profile Image"
-          description="Click on the avatar to upload a new image."
+    <SettingsCardContent>
+      <SettingsCardHeader
+        title="Profile picture"
+        description="Choose a photo or drop it onto your avatar."
+      />
+      <div className="flex items-center gap-4 sm:gap-6">
+        <button
+          type="button"
+          disabled={isUploading}
+          onClick={() => fileInput.current?.click()}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          aria-label="Change profile picture"
+          className="group relative grid size-20 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary text-secondary-foreground ring-2 ring-transparent ring-offset-2 ring-offset-card transition-shadow hover:ring-primary/40 disabled:pointer-events-none data-[dragging=true]:ring-primary sm:size-24"
+          data-dragging={isDragging}
+        >
+          {imageUrl ? (
+            <img
+              src={imageUrl}
+              alt=""
+              className="size-full rounded-full object-cover"
+            />
+          ) : (
+            <User className="size-8" />
+          )}
+          <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
+            {isUploading ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Camera className="size-4" />
+            )}
+          </span>
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          className="hidden"
         />
-        <div className="flex items-center gap-5">
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={() => fileInput.current?.click()}
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            className="group relative size-20 shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none"
-          >
-            <div
-              className={`size-full overflow-hidden rounded-full border-2 transition-colors ${
-                isDragging
-                  ? "border-primary"
-                  : "border-border group-hover:border-primary/50"
-              }`}
-            >
-              {imageUrl ? (
-                <img
-                  src={imageUrl}
-                  alt="Profile"
-                  className="size-full object-cover"
-                />
-              ) : (
-                <div className="flex size-full items-center justify-center bg-muted">
-                  <User className="size-8 text-muted-foreground" />
-                </div>
-              )}
-            </div>
-            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-              {isUploading ? (
-                <Loader2 className="size-5 animate-spin text-white" />
-              ) : (
-                <Camera className="size-5 text-white" />
-              )}
-            </div>
-          </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <div className="flex flex-col gap-1">
-            <p className="text-sm text-muted-foreground">
-              Click or drag & drop to change your avatar.
-            </p>
-            <p className="text-xs text-muted-foreground/70">
-              JPG, PNG, GIF or WebP. 4 MB max.
-            </p>
-          </div>
-        </div>
-      </SettingsCardContent>
-      <SettingsCardFooter>
-        <p className="text-sm text-muted-foreground">
-          Your avatar is visible to other users.
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          JPG, PNG, GIF or WebP up to 5 MB.
+          <br />
+          Your photo is visible to other users.
         </p>
-      </SettingsCardFooter>
-    </SettingsCard>
+      </div>
+    </SettingsCardContent>
   );
 }

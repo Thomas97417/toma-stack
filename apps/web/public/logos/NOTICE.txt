@@ -1,0 +1,3 @@
+The product marks identify the respective services and belong to their owners.
+TanStack artwork from @tanstack/router-devtools-core, see tanstack-LICENSE.txt.
+Other marks sourced from the SVGL library (https://svgl.app).

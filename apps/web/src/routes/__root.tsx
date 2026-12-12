@@ -9,7 +9,6 @@ import {
   createRootRouteWithContext,
   useRouteContext,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { createIsomorphicFn } from "@tanstack/react-start";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -54,6 +53,14 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
     ],
     links: [
+      { rel: "icon", href: "/toma.svg", type: "image/svg+xml" },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/dm-sans.woff2",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -97,15 +104,12 @@ function RootDocument() {
               storageKey="vite-ui-theme"
             >
               <CurrentUserProvider>
-                <div className="grid h-svh grid-rows-[auto_1fr]">
-                  <Header />
-                  <div className="overflow-y-auto">
-                    <Outlet />
-                  </div>
-                </div>
+                <Header />
+                <main id="main">
+                  <Outlet />
+                </main>
               </CurrentUserProvider>
               <Toaster richColors />
-              <TanStackRouterDevtools position="bottom-left" />
               <Scripts />
             </ThemeProvider>
           </PostHogProvider>

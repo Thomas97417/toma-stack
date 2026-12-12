@@ -3,7 +3,7 @@ import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
-import { Loader2, Monitor, Smartphone, Globe, X, LogOut } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import {
@@ -13,18 +13,7 @@ import {
   SettingsCardHeader,
 } from "./settings-card";
 import { Skeleton } from "../ui/skeleton";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogMedia,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "../ui/alert-dialog";
+import { SessionRow } from "./session-row";
 
 export default function SessionsCard() {
   const queryClient = useQueryClient();
@@ -85,38 +74,14 @@ export default function SessionsCard() {
     setRevokingAll(false);
   }
 
-  function getDeviceIcon(userAgent: string | null | undefined) {
-    if (!userAgent) return <Globe className="size-4" />;
-    const ua = userAgent.toLowerCase();
-    if (
-      ua.includes("mobile") ||
-      ua.includes("android") ||
-      ua.includes("iphone")
-    ) {
-      return <Smartphone className="size-4" />;
-    }
-    return <Monitor className="size-4" />;
-  }
-
-  function getBrowserName(userAgent: string | null | undefined) {
-    if (!userAgent) return "Unknown browser";
-    const ua = userAgent.toLowerCase();
-    if (ua.includes("firefox")) return "Firefox";
-    if (ua.includes("edg")) return "Edge";
-    if (ua.includes("safari") && !ua.includes("chrome")) return "Safari";
-    if (ua.includes("chrome")) return "Chrome";
-    if (ua.includes("opera") || ua.includes("opr")) return "Opera";
-    return "Unknown browser";
-  }
-
   const otherSessions = sessions?.filter((s) => s.id !== currentSessionId);
 
   return (
     <SettingsCard>
       <SettingsCardContent>
         <SettingsCardHeader
-          title="Active Sessions"
-          description="Manage your active sessions across devices."
+          title="Active sessions"
+          description="Review the browsers and devices signed in to your account."
         />
         <div className="flex flex-col gap-2">
           {isPending ? (
@@ -127,102 +92,15 @@ export default function SessionsCard() {
           ) : isError ? (
             <p role="alert">Could not load active sessions.</p>
           ) : sessions?.length ? (
-            sessions.map((session) => {
-              const isCurrent = session.id === currentSessionId;
-              return (
-                <div
-                  key={session.id}
-                  className="flex items-center justify-between rounded-md border p-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="text-muted-foreground">
-                      {getDeviceIcon(session.userAgent)}
-                    </div>
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-2 text-sm">
-                        <span>{getBrowserName(session.userAgent)}</span>
-                        {isCurrent && (
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[0.65rem] font-medium text-primary">
-                            Current
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        Last active{" "}
-                        {new Date(session.updatedAt).toLocaleDateString(
-                          undefined,
-                          {
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          },
-                        )}
-                      </span>
-                    </div>
-                  </div>
-                  {isCurrent ? (
-                    <AlertDialog>
-                      <AlertDialogTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            className="hover:cursor-pointer text-muted-foreground hover:text-destructive"
-                            disabled={revokingId === session.token}
-                          />
-                        }
-                      >
-                        {revokingId === session.token ? (
-                          <Loader2 className="size-3 animate-spin" />
-                        ) : (
-                          <X className="size-3" />
-                        )}
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogMedia>
-                            <LogOut className="size-5" />
-                          </AlertDialogMedia>
-                          <AlertDialogTitle>
-                            Revoke current session?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription>
-                            You will be logged out immediately and redirected to
-                            the home page.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            variant="destructive"
-                            onClick={() =>
-                              revokeSession(session.id, session.token)
-                            }
-                          >
-                            Log out
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      className="hover:cursor-pointer text-muted-foreground hover:text-destructive"
-                      disabled={revokingId === session.token}
-                      onClick={() => revokeSession(session.id, session.token)}
-                    >
-                      {revokingId === session.token ? (
-                        <Loader2 className="size-3 animate-spin" />
-                      ) : (
-                        <X className="size-3" />
-                      )}
-                    </Button>
-                  )}
-                </div>
-              );
-            })
+            sessions.map((session) => (
+              <SessionRow
+                key={session.id}
+                session={session}
+                isCurrent={session.id === currentSessionId}
+                pending={revokingId === session.token}
+                onRevoke={() => revokeSession(session.id, session.token)}
+              />
+            ))
           ) : (
             <p className="text-sm text-muted-foreground">No active sessions.</p>
           )}
@@ -235,7 +113,6 @@ export default function SessionsCard() {
         <Button
           size="sm"
           variant="destructive"
-          className="hover:cursor-pointer"
           disabled={!otherSessions?.length || revokingAll}
           onClick={revokeOtherSessions}
         >
