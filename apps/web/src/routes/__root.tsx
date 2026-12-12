@@ -13,6 +13,7 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 
 import { Toaster } from "@/components/ui/sonner";
 import CurrentUserProvider from "@/components/current-user-provider";
+import { RouterDevtoolsProvider } from "@/components/router-devtools-provider";
 import { authClient } from "@/lib/auth-client";
 import { getInitialToken } from "@/lib/auth-server";
 
@@ -104,10 +105,12 @@ function RootDocument() {
               storageKey="vite-ui-theme"
             >
               <CurrentUserProvider>
-                <Header />
-                <main id="main">
-                  <Outlet />
-                </main>
+                <RouterDevtoolsProvider>
+                  <Header />
+                  <main id="main">
+                    <Outlet />
+                  </main>
+                </RouterDevtoolsProvider>
               </CurrentUserProvider>
               <Toaster richColors />
               <Scripts />

@@ -1,10 +1,18 @@
+import { use } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { Check } from "lucide-react";
+import { Check, CodeXml } from "lucide-react";
 
+import { RouterDevtoolsContext } from "@/components/router-devtools-provider";
 import { themeOptions, useTheme } from "@/components/theme-provider";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { SettingsCard, SettingsCardContent } from "./settings-card";
+import {
+  SettingsCard,
+  SettingsCardContent,
+  SettingsCardFooter,
+} from "./settings-card";
 
 type Theme = (typeof themeOptions)[number]["value"];
 
@@ -30,6 +38,7 @@ function ThemePreview({ theme }: { theme: Theme }) {
 
 export default function AppearanceCard() {
   const { theme, setTheme } = useTheme();
+  const devtools = import.meta.env.DEV ? use(RouterDevtoolsContext) : null;
 
   return (
     <SettingsCard>
@@ -62,6 +71,19 @@ export default function AppearanceCard() {
           ))}
         </RadioGroup>
       </SettingsCardContent>
+      {devtools && (
+        <SettingsCardFooter className="py-0">
+          <Label className="w-full cursor-pointer gap-3 py-4">
+            <CodeXml className="size-5 text-muted-foreground" />
+            Router devtools
+            <Switch
+              className="ml-auto"
+              checked={devtools.enabled}
+              onCheckedChange={devtools.setEnabled}
+            />
+          </Label>
+        </SettingsCardFooter>
+      )}
     </SettingsCard>
   );
 }
