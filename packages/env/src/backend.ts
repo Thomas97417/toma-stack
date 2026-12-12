@@ -14,6 +14,7 @@ export const authSchema = z.object({
 });
 
 export const emailSchema = z.object({
+  SITE_URL: httpUrl.optional(),
   RESEND_API_KEY: value,
   // Resend accepts either a mailbox or a name followed by <mailbox>.
   EMAIL_FROM: value.refine((sender) => {

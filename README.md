@@ -104,6 +104,12 @@ Convex déduit le propriétaire de la session et contrôle les droits à chaque 
 
 Chaque compte conserve les 30 dernières notifications de projet avec leur état de lecture. La suppression du compte lance le nettoyage des projets et des notifications par lots, indépendamment du stockage des images.
 
+## Emails de compte
+
+Les emails de vérification et de réinitialisation du mot de passe partagent un [modèle React Email](packages/backend/emails/account.tsx) et ses [styles](packages/backend/emails/styles.ts). Chaque envoi inclut une version HTML et une version texte avec le lien fourni par Better Auth.
+
+Lorsque `SITE_URL` sur Convex pointe vers le frontend en HTTPS, le modèle utilise le logo et les bannières `/generated/email-day.jpg` et `/generated/email-night.jpg` créés par Vite. Publier le frontend avec ces fichiers avant de déployer le modèle. En développement sur HTTP, les emails restent utilisables sans images.
+
 ## SEO et partage
 
 L’accueil utilise [publicMeta](apps/web/src/lib/seo.ts) pour l’URL canonique, Open Graph et les cartes de partage. Le serveur publie `/robots.txt` et `/sitemap.xml`. Le sitemap inclut les pages statiques publiques à la racine des routes ou sous `_public/`. Ajouter explicitement les futures URL dynamiques publiques si nécessaire. Les espaces `_authenticated` et `_guest` envoient la directive `noindex, nofollow`.
