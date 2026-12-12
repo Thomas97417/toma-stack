@@ -3,16 +3,12 @@ import { env } from "@my-better-t-app/env/web";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { getSessionCookie } from "better-auth/cookies";
 
-export const {
-  handler,
-  getToken,
-  fetchAuthQuery,
-  fetchAuthMutation,
-  fetchAuthAction,
-} = convexBetterAuthReactStart({
+const { handler, getToken } = convexBetterAuthReactStart({
   convexUrl: env.VITE_CONVEX_URL,
   convexSiteUrl: env.VITE_CONVEX_SITE_URL,
 });
+
+export { handler };
 
 export async function getInitialToken() {
   // Cookie presence alone never authorizes a redirect or a private query.

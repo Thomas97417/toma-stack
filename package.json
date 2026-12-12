@@ -22,15 +22,12 @@
     "build": "turbo build",
     "start": "bun run --filter web start",
     "check-types": "turbo check-types",
-    "dev:native": "turbo -F native dev",
     "dev:web": "turbo -F web dev",
     "dev:server": "turbo -F @my-better-t-app/backend dev",
     "dev:setup": "turbo -F @my-better-t-app/backend dev:setup"
   },
   "dependencies": {
-    "@my-better-t-app/env": "workspace:*",
-    "dotenv": "catalog:",
-    "zod": "catalog:"
+    "dotenv": "catalog:"
   },
   "devDependencies": {
     "@my-better-t-app/config": "workspace:*",

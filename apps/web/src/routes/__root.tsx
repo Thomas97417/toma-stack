@@ -35,7 +35,7 @@ function Analytics({ children }: React.PropsWithChildren) {
   return <PostHogProvider {...analytics}>{children}</PostHogProvider>;
 }
 
-export interface RouterAppContext {
+interface RouterAppContext {
   queryClient: QueryClient;
   convexQueryClient: ConvexQueryClient;
 }
