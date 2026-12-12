@@ -4,19 +4,19 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DeleteImageButton } from "./delete-image-button";
 
 export function ImageGallery() {
-  const { results, status, loadMore } = usePaginatedQuery(
-    api.r2.listMetadata,
-    {},
-    { initialNumItems: 20 },
-  );
-  const images = results.filter((image) => image.key.startsWith("uploads/"));
+  const {
+    results: images,
+    status,
+    loadMore,
+  } = usePaginatedQuery(api.r2.listImages, {}, { initialNumItems: 20 });
 
   return (
     <Card>
       <CardHeader>
-        <h2 className="text-xl font-bold">Uploaded images</h2>
+        <h2 className="text-xl font-bold">Your images</h2>
       </CardHeader>
       <CardContent>
         {status === "LoadingFirstPage" ? (
@@ -32,21 +32,27 @@ export function ImageGallery() {
         ) : images.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {images.map((image, index) => (
-              <a
-                key={image.key}
-                href={image.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group relative overflow-hidden rounded-lg bg-muted"
-              >
-                <img
-                  src={image.url}
-                  alt={"Open uploaded image " + (index + 1)}
-                  loading="lazy"
-                  className="aspect-square w-full object-cover transition-transform group-hover:scale-105"
+              <div key={image.id} className="relative">
+                <a
+                  href={image.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group relative block overflow-hidden rounded-lg bg-muted"
+                >
+                  <img
+                    src={image.url}
+                    alt={"Open uploaded image " + (index + 1)}
+                    loading="lazy"
+                    className="aspect-square w-full object-cover transition-transform group-hover:scale-105"
+                  />
+                  <ArrowUpRight className="absolute top-2 right-2 size-7 rounded-full bg-card p-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+                </a>
+                <DeleteImageButton
+                  id={image.id}
+                  url={image.url}
+                  number={index + 1}
                 />
-                <ArrowUpRight className="absolute top-2 right-2 size-7 rounded-full bg-card p-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
-              </a>
+              </div>
             ))}
           </div>
         ) : (
@@ -57,11 +63,7 @@ export function ImageGallery() {
                 <div className="landscape-detail size-full rounded-[6px]" />
               </div>
             </div>
-            <p className="font-semibold">
-              {status === "Exhausted"
-                ? "No images yet"
-                : "No images on this page"}
-            </p>
+            <p className="font-semibold">No images yet</p>
             <p className="text-sm text-muted-foreground">
               Uploaded images will appear here.
             </p>

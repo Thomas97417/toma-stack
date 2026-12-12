@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { galleryLimit } from "@my-better-t-app/backend/convex/lib/imagePolicy";
 import { ImageGallery } from "@/components/upload/image-gallery";
 import { ImageUploader } from "@/components/upload/image-uploader";
 
@@ -22,7 +23,7 @@ function UploadPage() {
         Image library
       </h1>
       <p className="mt-2 text-muted-foreground">
-        Upload and browse images stored in Cloudflare R2.
+        Your private gallery holds up to {galleryLimit} images, 5 MB each.
       </p>
       <div className="mt-8 grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <ImageUploader />

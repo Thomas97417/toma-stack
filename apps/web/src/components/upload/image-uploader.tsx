@@ -1,5 +1,6 @@
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
-import { useMutation } from "convex/react";
+import { galleryTypes } from "@my-better-t-app/backend/convex/lib/imagePolicy";
+import { useAction } from "convex/react";
 import { CloudUpload, Loader2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -7,13 +8,10 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useImagePreview } from "@/hooks/use-image-preview";
-import { maxImageBytes, uploadImage } from "@/lib/images";
-
-const formats = ["image/jpeg", "image/png", "image/webp"];
+import { imageError, uploadError } from "@/lib/images";
 
 export function ImageUploader() {
-  const generateUploadUrl = useMutation(api.r2.generateUserUploadUrl);
-  const syncMetadata = useMutation(api.r2.syncMetadata);
+  const upload = useAction(api.r2.upload);
   const input = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -22,26 +20,20 @@ export function ImageUploader() {
 
   function choose(file?: File) {
     if (!file || uploading) return;
-    if (file.size > maxImageBytes) {
-      toast.error("File too large. Maximum size is 5 MB.");
-    } else if (!formats.includes(file.type)) {
-      toast.error("Unsupported file type. Please use JPG, PNG, or WebP.");
-    } else {
-      setSelected(file);
-    }
+    const error = imageError(file, "gallery");
+    if (error) return toast.error(error);
+    setSelected(file);
   }
 
   async function handleUpload() {
     if (!selected || uploading) return;
     setUploading(true);
     try {
-      const { key, url } = await generateUploadUrl();
-      await uploadImage(url, selected);
-      await syncMetadata({ key });
+      await upload({ kind: "gallery", bytes: await selected.arrayBuffer() });
       toast.success("Image uploaded successfully.");
       setSelected(null);
-    } catch {
-      toast.error("Upload failed. Please try again.");
+    } catch (error) {
+      toast.error(uploadError(error));
     } finally {
       setUploading(false);
     }
@@ -134,7 +126,7 @@ export function ImageUploader() {
         <input
           type="file"
           ref={input}
-          accept={formats.join(",")}
+          accept={galleryTypes.join(",")}
           hidden
           onChange={(e) => {
             choose(e.target.files?.[0]);

@@ -1,46 +1,90 @@
-import { R2 } from "@convex-dev/r2";
-import { components } from "./_generated/api";
-import type { DataModel } from "./_generated/dataModel";
-import { mutation, type QueryCtx } from "./_generated/server";
+import { paginationOptsValidator } from "convex/server";
+import { ConvexError, v } from "convex/values";
+import { internal } from "./_generated/api";
+import { action, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import {
+  galleryLimit,
+  imageContentType,
+  maxImageBytes,
+  ownedAvatar,
+} from "./lib/imagePolicy";
+import { rateLimiter } from "./lib/rateLimits";
+import { gallery, removeImage, storage } from "./lib/storage";
+import { imageKind } from "./schema";
 
-export const r2 = new R2(components.r2);
-
-async function requireUser(ctx: QueryCtx) {
-  await authComponent.getAuthUser(ctx);
-}
-
-export const { generateUploadUrl, syncMetadata, listMetadata, getMetadata } =
-  r2.clientApi<DataModel>({
-    checkReadBucket: requireUser,
-    checkReadKey: requireUser,
-    checkUpload: requireUser,
-  });
-
-export const generateUserUploadUrl = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new Error("Not authenticated");
+export const upload = action({
+  args: { kind: imageKind, bytes: v.bytes() },
+  handler: async (ctx, { kind, bytes }): Promise<void> => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new ConvexError("Unauthenticated");
+    // Count rejected files too. The reservation checks the live session.
+    await rateLimiter.limit(ctx, "upload", {
+      key: identity.subject,
+      throws: true,
+    });
+    if (bytes.byteLength > maxImageBytes)
+      throw new ConvexError("ImageTooLarge");
+    const type = imageContentType(bytes, kind);
+    if (!type) throw new ConvexError("InvalidImage");
+    const { id, key } = await ctx.runMutation(internal.imageLifecycle.reserve, {
+      kind,
+    });
+    try {
+      // Only the server can write to this key, including after validation.
+      await storage.store(ctx, new Blob([bytes], { type }), { key, type });
+      await ctx.runMutation(internal.imageLifecycle.publish, { id });
+    } catch (error) {
+      await ctx.runMutation(internal.imageLifecycle.discard, { id });
+      throw error;
     }
-    const key = `uploads/${crypto.randomUUID()}`;
-    return r2.generateUploadUrl(key);
   },
 });
 
-export const generateAvatarUploadUrl = mutation({
+export const listImages = query({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, { paginationOpts }) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const results = await gallery(ctx, user._id)
+      .order("desc")
+      .paginate({
+        ...paginationOpts,
+        numItems: Math.min(paginationOpts.numItems, galleryLimit),
+      });
+    return {
+      ...results,
+      page: await Promise.all(
+        results.page.map(async (image) => ({
+          id: image._id,
+          url: await storage.getUrl(image.key),
+        })),
+      ),
+    };
+  },
+});
+
+export const avatarUrl = query({
   args: {},
   handler: async (ctx) => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new Error("Not authenticated");
+    const user = await authComponent.getAuthUser(ctx);
+    const key = ownedAvatar(user._id, user.image);
+    return key ? storage.getUrl(key) : null;
+  },
+});
+
+export const deleteImage = mutation({
+  args: { id: v.id("images") },
+  handler: async (ctx, { id }) => {
+    const user = await authComponent.getAuthUser(ctx);
+    const image = await ctx.db.get(id);
+    if (
+      !image ||
+      image.ownerId !== user._id ||
+      image.kind !== "gallery" ||
+      image.status !== "ready"
+    ) {
+      throw new ConvexError("ImageUnavailable");
     }
-    // Delete the old avatar from R2 if it exists
-    if (user.image && user.image.startsWith("avatars/")) {
-      await r2.deleteObject(ctx, user.image);
-    }
-    const key = `avatars/${user._id}/${crypto.randomUUID()}`;
-    return r2.generateUploadUrl(key);
+    await removeImage(ctx, image);
   },
 });

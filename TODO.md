@@ -41,7 +41,7 @@ Infrastructure
 [ ] Emails transactionnels — Resend + React Email (reset password, welcome,
 etc.)
 [✅] Analytics — Posthog ou Plausible (1 ligne à ajouter)
-[ ] Rate limiting — côté Convex HTTP actions
+[✅] Rate limiting — connexions par email, demandes d’emails, galerie et avatars
 
 ---
 
@@ -77,15 +77,11 @@ Ce qu'il manque d'important
 
 Priorité haute
 
-1. Rate limiting — Protéger les endpoints
-   sensibles (auth, envoi d'emails) contre le
-   spam/brute force
-2. RBAC (rôles & permissions) — Admin vs user,
+1. RBAC (rôles & permissions) — Admin vs user,
    c'est quasi indispensable pour tout SaaS.
    Better-Auth a un plugin admin pour ça
-3. Schema DB — Le schema Convex est vide, un
-   exemple de CRUD (ex: "notes" ou "projects")
-   montrerait le pattern pour les futurs devs
+2. Exemple de CRUD métier — Ajouter une fonctionnalité de démonstration
+   en complément de la galerie privée déjà présente dans le schéma Convex.
 
 Priorité moyenne
 
@@ -101,8 +97,7 @@ Priorité moyenne
 
 Priorité basse (nice to have)
 
-9. Tests — Aucun test unitaire ou E2E pour
-   l'instant
+9. Tests — Compléter les tests SSR et les tests du backend par des parcours E2E.
 10. CI/CD pipeline — GitHub Actions pour
     lint/typecheck/build
 11. i18n — Support multi-langue

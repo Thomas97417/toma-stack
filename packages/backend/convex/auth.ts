@@ -1,11 +1,17 @@
-import { createClient, type GenericCtx } from "@convex-dev/better-auth";
+import {
+  createClient,
+  type AuthFunctions,
+  type GenericCtx,
+} from "@convex-dev/better-auth";
+import { requireActionCtx } from "@convex-dev/better-auth/utils";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { betterAuth } from "better-auth";
 
 import type { DataModel } from "./_generated/dataModel";
 
 import { components, internal } from "./_generated/api";
-import { query, type ActionCtx } from "./_generated/server";
+import { query } from "./_generated/server";
+import { authRateLimits } from "./lib/rateLimits";
 import authConfig from "./auth.config";
 import {
   SITE_URL,
@@ -17,18 +23,34 @@ import {
   BETTER_AUTH_URL,
 } from "./env";
 
-export const authComponent = createClient<DataModel>(components.betterAuth);
+const authFunctions: AuthFunctions = internal.auth;
+export const authComponent = createClient<DataModel>(components.betterAuth, {
+  authFunctions,
+  triggers: {
+    user: {
+      onDelete: async (ctx, user) => {
+        await ctx.scheduler.runAfter(0, internal.imageLifecycle.purgeAccount, {
+          ownerId: user._id,
+          avatar: user.image ?? undefined,
+        });
+      },
+    },
+  },
+});
+
+export const { onDelete } = authComponent.triggersApi();
 
 function createAuth(ctx: GenericCtx<DataModel>) {
   return betterAuth({
     baseURL: BETTER_AUTH_URL,
     trustedOrigins: [SITE_URL],
     database: authComponent.adapter(ctx),
+    hooks: { before: authRateLimits(ctx) },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
-        const actionCtx = ctx as unknown as ActionCtx;
+        const actionCtx = requireActionCtx(ctx);
         await actionCtx.runAction(internal.sendEmails.sendResetPasswordEmail, {
           from: EMAIL_FROM,
           to: user.email,
@@ -38,7 +60,7 @@ function createAuth(ctx: GenericCtx<DataModel>) {
     },
     emailVerification: {
       sendVerificationEmail: async ({ user, url }) => {
-        const actionCtx = ctx as unknown as ActionCtx;
+        const actionCtx = requireActionCtx(ctx);
         await actionCtx.runAction(internal.sendEmails.sendVerificationEmail, {
           from: EMAIL_FROM,
           to: user.email,

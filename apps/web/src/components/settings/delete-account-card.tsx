@@ -64,8 +64,8 @@ export default function DeleteAccountCard() {
               </AlertDialogMedia>
               <AlertDialogTitle>Delete your account?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete your account. You won’t be able to
-                sign in again with this account.
+                This will permanently delete your account, profile picture and
+                private gallery. You won’t be able to sign in again.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

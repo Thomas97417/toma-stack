@@ -1,82 +1,52 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
-import { useMutation, useQuery } from "convex/react";
+import { avatarTypes } from "@my-better-t-app/backend/convex/lib/imagePolicy";
+import { useAction, useQuery } from "convex/react";
 import { toast } from "sonner";
 import { Loader2, Camera, User } from "lucide-react";
-
-import { authClient } from "@/lib/auth-client";
 
 import { SettingsCardContent, SettingsCardHeader } from "./settings-card";
 
 import { useImagePreview } from "@/hooks/use-image-preview";
-import { maxImageBytes, uploadImage } from "@/lib/images";
+import { imageError, uploadError } from "@/lib/images";
 
 export default function ProfileImageCard({
   image,
 }: {
   image: string | undefined;
 }) {
-  const generateAvatarUploadUrl = useMutation(api.r2.generateAvatarUploadUrl);
-  const syncMetadata = useMutation(api.r2.syncMetadata);
+  const upload = useAction(api.r2.upload);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = useState(false);
   const [pendingPhoto, setFile] = useState<File | null>(null);
+  const isUploading = pendingPhoto !== null;
   const preview = useImagePreview(pendingPhoto);
   const [isDragging, setIsDragging] = useState(false);
 
-  const metadata = useQuery(
-    api.r2.getMetadata,
-    image ? { key: image } : "skip",
+  const avatar = useQuery(
+    api.r2.avatarUrl,
+    image?.startsWith("avatars/") ? {} : "skip",
   );
 
-  const imageUrl = preview ?? metadata?.url;
+  const imageUrl = preview ?? avatar;
 
-  const processFile = useCallback(
-    async (file: File) => {
-      if (isUploading) return;
-      if (!file.type.startsWith("image/")) {
-        toast.error("Please select an image file.");
-        return;
-      }
-      if (file.size > maxImageBytes) {
-        toast.error("Image must be smaller than 5 MB.");
-        return;
-      }
-
-      setFile(file);
-      setIsUploading(true);
-
-      try {
-        const { key, url } = await generateAvatarUploadUrl();
-        await uploadImage(url, file);
-        await syncMetadata({ key });
-        await authClient.updateUser(
-          { image: key },
-          {
-            onSuccess: () => {
-              toast.success("Profile image updated.");
-            },
-            onError: (error) => {
-              toast.error(error.error.message);
-              setFile(null);
-            },
-          },
-        );
-      } catch {
-        toast.error("Failed to upload image.");
-        setFile(null);
-      } finally {
-        setIsUploading(false);
-        if (fileInput.current) {
-          fileInput.current.value = "";
-        }
-      }
-    },
-    [generateAvatarUploadUrl, syncMetadata, isUploading],
-  );
+  async function processFile(file: File) {
+    if (isUploading) return;
+    const error = imageError(file, "avatar");
+    if (error) return toast.error(error);
+    setFile(file);
+    try {
+      await upload({ kind: "avatar", bytes: await file.arrayBuffer() });
+      toast.success("Profile image updated.");
+    } catch (error) {
+      toast.error(uploadError(error));
+    } finally {
+      setFile(null);
+    }
+  }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (file) processFile(file);
   }
 
@@ -135,14 +105,14 @@ export default function ProfileImageCard({
         <input
           ref={fileInput}
           type="file"
-          accept="image/*"
+          accept={avatarTypes.join(",")}
           onChange={handleFileChange}
           className="hidden"
         />
         <p className="text-sm leading-relaxed text-muted-foreground">
           JPG, PNG, GIF or WebP up to 5 MB.
           <br />
-          Your photo is visible to other users.
+          Your current photo stays in place if the upload fails.
         </p>
       </div>
     </SettingsCardContent>

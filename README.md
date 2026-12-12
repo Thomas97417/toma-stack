@@ -122,6 +122,27 @@ R2_ACCESS_KEY_ID
 R2_SECRET_ACCESS_KEY
 ```
 
+Garder le bucket privé, sans accès public `r2.dev` ni domaine public. Utiliser un bucket différent pour chaque environnement et limiter les identifiants R2 au bucket concerné. Le navigateur envoie l’image à Convex, qui vérifie sa taille et sa signature avant de l’écrire dans R2. Les lectures utilisent des liens signés temporaires. Toute personne disposant d’un de ces liens peut lire l’objet jusqu’à son expiration. [Documentation Cloudflare](https://developers.cloudflare.com/r2/api/s3/presigned-urls/).
+
+La galerie accepte 50 images par compte, de 5 Mio chacune au maximum (JPEG, PNG ou WebP). Un avatar distinct peut aussi être au format GIF. La validation des signatures ne réalise pas un décodage complet des images. Les limites se règlent dans [imagePolicy.ts](packages/backend/convex/lib/imagePolicy.ts).
+
+La table Convex `images` associe chaque nouvel objet à un compte. Les envois en cours comptent dans le quota. Une tâche nettoie les envois interrompus après 15 minutes. Le remplacement de l’avatar déclenche la suppression de l’ancien une fois le nouveau enregistré. La suppression du compte déclenche le nettoyage des fichiers associés par lots.
+
+**Galeries existantes.** Les anciens objets `uploads/<uuid>` restent dans R2, hors de la galerie privée. Ils ne contiennent aucun identifiant de propriétaire. Pour les récupérer, vérifier leur attribution avant de les réimporter dans le bon compte. Les anciens avatars `avatars/<id du compte>/<uuid>` restent accessibles à leur propriétaire.
+
+### Limitation des requêtes
+
+Le composant Convex `@convex-dev/rate-limiter` est enregistré dans [convex.config.ts](packages/backend/convex/convex.config.ts). Il ne nécessite aucune clé supplémentaire. Les compteurs se rechargent progressivement jusqu’à la capacité indiquée dans [rateLimits.ts](packages/backend/convex/lib/rateLimits.ts).
+
+| Opération | Portée | Capacité initiale | Recharge |
+| --- | --- | ---: | --- |
+| Tentative d’envoi d’image ou d’avatar, même si le serveur refuse le fichier | Compte | 5 | 10 par minute |
+| Connexion par mot de passe | Adresse email | 10 | 10 par minute |
+| Inscription, vérification, mot de passe oublié et changement d’adresse | Adresse email de destination | 3 | 3 par 15 minutes |
+| Ensemble de ces demandes d’email | Déploiement | 20 | 60 par minute |
+
+Les contrôles des adresses interviennent avant la recherche du compte, aussi pour une adresse inconnue. Les demandes d’authentification limitées reçoivent le statut HTTP 429 et un délai `Retry-After` en secondes. Les lectures de session ne consomment aucun de ces quotas.
+
 ### Analytics avec PostHog
 
 Ajouter les valeurs du projet PostHog dans **`apps/web/.env`** :
@@ -188,6 +209,7 @@ clik/
 | `bun run build`      | Construire l’application pour la production                  |
 | `bun run check-types` | Vérifier les types du frontend, de Convex et de l’environnement |
 | `bun run --filter web test:auth` | Compiler le site et tester les redirections SSR sans contacter Convex |
+| `bun test packages/backend/tests` | Tester les règles de validation des images et de limitation des requêtes sans service externe |
 
 ## Documentation
 
