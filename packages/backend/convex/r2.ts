@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { action, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import { requireUploads } from "./env";
 import {
   galleryLimit,
   imageContentType,
@@ -18,6 +19,7 @@ export const upload = action({
   handler: async (ctx, { kind, bytes }): Promise<void> => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("Unauthenticated");
+    requireUploads();
     // Count rejected files too. The reservation checks the live session.
     await rateLimiter.limit(ctx, "upload", {
       key: identity.subject,
@@ -44,6 +46,7 @@ export const upload = action({
 export const listImages = query({
   args: { paginationOpts: paginationOptsValidator },
   handler: async (ctx, { paginationOpts }) => {
+    requireUploads();
     const user = await authComponent.getAuthUser(ctx);
     const results = await gallery(ctx, user._id)
       .order("desc")
@@ -66,6 +69,7 @@ export const listImages = query({
 export const avatarUrl = query({
   args: {},
   handler: async (ctx) => {
+    requireUploads();
     const user = await authComponent.getAuthUser(ctx);
     const key = ownedAvatar(user._id, user.image);
     return key ? storage.getUrl(key) : null;
@@ -75,6 +79,7 @@ export const avatarUrl = query({
 export const deleteImage = mutation({
   args: { id: v.id("images") },
   handler: async (ctx, { id }) => {
+    requireUploads();
     const user = await authComponent.getAuthUser(ctx);
     const image = await ctx.db.get(id);
     if (

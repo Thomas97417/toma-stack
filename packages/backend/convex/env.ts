@@ -1,8 +1,69 @@
-export const SITE_URL = process.env.SITE_URL!;
-export const RESEND_API_KEY = process.env.RESEND_API_KEY!;
-export const EMAIL_FROM = process.env.EMAIL_FROM!;
-export const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL!;
-export const GITHUB_CLIENT_ID = process.env.GITHUB_CLIENT_ID!;
-export const GITHUB_CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET!;
-export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
-export const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
+import { appConfig } from "@my-better-t-app/config/app";
+import {
+  authSchema,
+  emailSchema,
+  providerSchema,
+  storageSchema,
+} from "@my-better-t-app/env/backend";
+import { ConvexError } from "convex/values";
+import type { z } from "zod";
+import { query } from "./_generated/server";
+
+// Validate at point of use so an empty deployment can run dev:setup.
+function required<T extends z.ZodObject>(schema: T): z.output<T> {
+  const result = schema.safeParse(process.env);
+  if (result.success) return result.data;
+  const fields = result.error.issues.map((issue) => issue.path.join("."));
+  throw new Error(`Missing or invalid Convex variables: ${fields.join(", ")}`);
+}
+
+export function authEnv() {
+  const env = required(authSchema);
+  return { ...env, SITE_URL: new URL(env.SITE_URL).origin };
+}
+
+export function emailEnv() {
+  return required(emailSchema);
+}
+
+export function socialProviders() {
+  const github = providerSchema.safeParse({
+    clientId: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  });
+  const google = providerSchema.safeParse({
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  });
+  return {
+    ...(appConfig.features.githubAuth &&
+      github.success && { github: github.data }),
+    ...(appConfig.features.googleAuth &&
+      google.success && {
+        google: { ...google.data, prompt: "select_account" as const },
+      }),
+  };
+}
+
+function uploadsEnabled() {
+  return (
+    appConfig.features.uploads && storageSchema.safeParse(process.env).success
+  );
+}
+
+export function requireUploads() {
+  if (!uploadsEnabled()) throw new ConvexError("UploadsDisabled");
+}
+
+// The only information about deployment configuration sent to the browser.
+export const getFeatures = query({
+  args: {},
+  handler: () => {
+    const providers = socialProviders();
+    return {
+      googleAuth: Boolean(providers.google),
+      githubAuth: Boolean(providers.github),
+      uploads: uploadsEnabled(),
+    };
+  },
+});

@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
-import { avatarTypes } from "@my-better-t-app/backend/convex/lib/imagePolicy";
+import {
+  avatarTypes,
+  maxSizeMiB,
+} from "@my-better-t-app/backend/convex/lib/imagePolicy";
 import { useAction, useQuery } from "convex/react";
 import { toast } from "sonner";
 import { Loader2, Camera, User } from "lucide-react";
@@ -110,7 +113,7 @@ export default function ProfileImageCard({
           className="hidden"
         />
         <p className="text-sm leading-relaxed text-muted-foreground">
-          JPG, PNG, GIF or WebP up to 5 MB.
+          JPG, PNG, GIF or WebP up to {maxSizeMiB} MB.
           <br />
           Your current photo stays in place if the upload fails.
         </p>

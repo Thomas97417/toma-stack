@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
+import { useFeatures } from "@/hooks/use-features";
 
 import { Button } from "./ui/button";
 
@@ -20,6 +21,7 @@ export default function UserMenu({
   user: { name: string; email: string };
 }) {
   const navigate = useNavigate();
+  const { uploads } = useFeatures();
 
   return (
     <DropdownMenu>
@@ -60,10 +62,12 @@ export default function UserMenu({
             <User className="size-4" />
             Dashboard
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => navigate({ to: "/upload" })}>
-            <Upload className="size-4" />
-            Upload
-          </DropdownMenuItem>
+          {uploads && (
+            <DropdownMenuItem onClick={() => navigate({ to: "/upload" })}>
+              <Upload className="size-4" />
+              Upload
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => navigate({ to: "/settings" })}>
             <Settings className="size-4" />
             Settings

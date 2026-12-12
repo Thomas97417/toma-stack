@@ -1,7 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
-import { foundations, tools } from "@/lib/stack";
+import { foundations, useTools } from "@/lib/stack";
+import { cn } from "@/lib/utils";
 
 export function TechStack() {
+  const tools = useTools();
   return (
     <section
       id="stack"
@@ -31,7 +33,12 @@ export function TechStack() {
           ))}
         </ul>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+      <div
+        className={cn(
+          "grid gap-4 sm:grid-cols-2 lg:gap-5",
+          tools.length > 4 && "lg:grid-cols-3",
+        )}
+      >
         {tools.map(({ name, icon, description, url }) => (
           <a
             key={name}

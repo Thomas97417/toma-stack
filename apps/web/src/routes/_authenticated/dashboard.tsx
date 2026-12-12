@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Settings, Upload } from "lucide-react";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
@@ -5,19 +6,17 @@ import { BackendStatus } from "@/components/backend-status";
 import { QuickStart } from "@/components/dashboard/quick-start";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { tools } from "@/lib/stack";
+import { useTools } from "@/lib/stack";
+import { useFeatures } from "@/hooks/use-features";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({
-    meta: [
-      { title: "Dashboard — Toma Stack" },
-      { name: "description", content: "Your personal dashboard overview." },
-    ],
-  }),
+  head: () => pageMeta("Dashboard", "Your personal dashboard overview."),
   component: Dashboard,
 });
 
 function Dashboard() {
+  const tools = useTools();
+  const { uploads } = useFeatures();
   const user = useAuthenticatedUser();
   const firstName = user.name.trim().split(/\s+/)[0];
 
@@ -39,15 +38,17 @@ function Dashboard() {
           )}
         </h1>
         <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
-          <Link
-            to="/upload"
-            className={buttonVariants({ className: "max-sm:px-3" })}
-          >
-            <Upload />{" "}
-            <span>
-              Upload<span className="hidden sm:inline"> image</span>
-            </span>
-          </Link>
+          {uploads && (
+            <Link
+              to="/upload"
+              className={buttonVariants({ className: "max-sm:px-3" })}
+            >
+              <Upload />{" "}
+              <span>
+                Upload<span className="hidden sm:inline"> image</span>
+              </span>
+            </Link>
+          )}
           <Link
             to="/settings"
             className={buttonVariants({

@@ -7,7 +7,8 @@ import {
   Blocks,
   House,
 } from "lucide-react";
-import { repositoryUrl, tools } from "@/lib/stack";
+import { setupGuideUrl } from "@/lib/app";
+import { useTools } from "@/lib/stack";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -18,6 +19,7 @@ import {
 } from "./ui/dropdown-menu";
 
 export function Resources({ mobile = false }: { mobile?: boolean }) {
+  const tools = useTools();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -57,18 +59,18 @@ export function Resources({ mobile = false }: { mobile?: boolean }) {
             <DropdownMenuSeparator />
           </>
         )}
-        <DropdownMenuItem
-          render={
-            <a
-              href={repositoryUrl + "#readme"}
-              target="_blank"
-              rel="noreferrer"
-            />
-          }
-        >
-          <BookOpen /> Setup guide <ArrowUpRight className="ml-auto" />
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        {setupGuideUrl && (
+          <>
+            <DropdownMenuItem
+              render={
+                <a href={setupGuideUrl} target="_blank" rel="noreferrer" />
+              }
+            >
+              <BookOpen /> Setup guide <ArrowUpRight className="ml-auto" />
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         {tools.map((tool) => (
           <DropdownMenuItem
             key={tool.name}

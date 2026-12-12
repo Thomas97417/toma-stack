@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { appConfig } from "@/lib/app";
 
 import { AuthHeading } from "./auth-heading";
 import { FormField } from "@/components/ui/form-field";
@@ -60,7 +61,7 @@ export default function SignUpForm() {
     <>
       <AuthHeading
         title="Create an account"
-        description="Get started with Toma Stack."
+        description={`Get started with ${appConfig.name}.`}
       />
       <SocialOptions />
       <form

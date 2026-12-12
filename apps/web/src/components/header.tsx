@@ -1,6 +1,8 @@
 import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { useFeatures } from "@/hooks/use-features";
+import { appConfig } from "@/lib/app";
 import { Resources } from "./resources";
 import { Skeleton } from "./ui/skeleton";
 import { ModeToggle } from "./mode-toggle";
@@ -12,6 +14,7 @@ const navLink =
 
 export default function Header() {
   const user = useCurrentUser();
+  const { uploads } = useFeatures();
   const initialSession = useRouteContext({
     from: "__root__",
     select: (context) => Boolean(context?.initialToken),
@@ -33,11 +36,11 @@ export default function Header() {
         className="inline-flex w-fit items-center gap-1 whitespace-nowrap text-[1.05rem] font-extrabold min-[365px]:gap-1.5 min-[365px]:text-xl tracking-[-0.055em] sm:text-[1.4rem]"
       >
         <img
-          src="/toma.svg"
+          src={appConfig.logo}
           alt=""
           className="size-7 min-[365px]:size-9 sm:size-10 dark:brightness-[2.4] dark:saturate-50"
         />
-        Toma Stack
+        {appConfig.name}
       </Link>
       <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
         {user || accountPending ? (
@@ -45,9 +48,11 @@ export default function Header() {
             <Link to="/dashboard" className={navLink}>
               Dashboard
             </Link>
-            <Link to="/upload" className={navLink}>
-              Upload
-            </Link>
+            {uploads && (
+              <Link to="/upload" className={navLink}>
+                Upload
+              </Link>
+            )}
             <Link to="/settings" className={navLink}>
               Settings
             </Link>

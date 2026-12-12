@@ -1,108 +1,92 @@
-# TOMA Stack
+# Toma Stack
 
-Application TypeScript avec React, TanStack Start et Convex.
+Ce starter associe React, TanStack Start et Convex. Il inclut Better Auth, les emails transactionnels via Resend et une interface construite avec Tailwind CSS et shadcn/ui. Les connexions Google et GitHub, le stockage Cloudflare R2 et les statistiques PostHog sont facultatifs.
 
-Le boilerplate inclut l’authentification Better Auth, la vérification d’email et la réinitialisation du mot de passe via Resend, les connexions Google et GitHub, le stockage de fichiers avec Cloudflare R2 et les analytics PostHog. L’interface utilise Tailwind CSS et shadcn/ui ; le monorepo utilise Bun et Turborepo.
+## Personnaliser un projet
 
-## Prérequis
+Modifier [`packages/config/app.config.ts`](packages/config/app.config.ts) pour adapter le starter. Vite, l’application et Convex partagent ce fichier. **Toutes ses valeurs sont publiques.**
 
-- Bun : le projet déclare la version `1.3.0` dans `package.json`.
-- Node.js 22.22.2 ou une version LTS plus récente pour la CLI Convex, Vite et les outils de test.
-- Un compte Convex pour créer le backend de Clik.
-- Un compte Resend et une adresse d’expédition configurée pour tester l’inscription par email.
-- OpenSSL pour générer le secret d’authentification avec la commande ci-dessous.
+| Réglage | Utilisation |
+| --- | --- |
+| `name`, `tagline`, `description`, `headline` | Nom de l’application, titres des pages, accueil et objets des emails |
+| `language`, `logo` | Langue du document HTML et chemin du logo utilisé aussi comme favicon. La langue ne traduit pas les textes. |
+| `repositoryUrl` | Adresse du dépôt GitHub. Utiliser `""` pour masquer les liens vers le dépôt et son guide. |
+| `theme` | Thème initial (`system`, `light` ou `dark`) et clé de stockage de la préférence sur l’appareil |
+| `devPort` | Port de Vite. Ajuster aussi `SITE_URL` sur Convex en cas de changement. |
+| `features` | Mettre `googleAuth`, `githubAuth`, `uploads` ou `analytics` à `false` pour désactiver le service correspondant. |
+| `images` | Nombre d’images par galerie et taille maximale par fichier en Mio, partagés entre l’interface et Convex |
+
+Par défaut, chaque intégration facultative est activée si ses variables sont renseignées. Convex indique au frontend la disponibilité de Google, GitHub et R2 sous forme de trois booléens. Les identifiants restent sur le déploiement. PostHog utilise uniquement les deux variables publiques du frontend.
+
+Les règles de validation des variables sont regroupées dans [web.ts](packages/env/src/web.ts) et [backend.ts](packages/env/src/backend.ts). Le [module de configuration Convex](packages/backend/convex/env.ts) applique les règles du backend à la demande.
 
 ## Installation et premier démarrage
 
-Exécuter les commandes à la racine du dépôt, sauf indication contraire.
+Le dépôt utilise Bun `1.3.0` et Node.js 22.22.2 ou une version LTS plus récente. Prévoir un compte Convex et un expéditeur configuré dans Resend pour les emails de vérification et de réinitialisation du mot de passe.
 
 ### 1. Installer les dépendances et initialiser Convex
+
+Depuis la racine du dépôt, exécuter les commandes suivantes.
 
 ```bash
 bun install
 bun run dev:setup
 ```
 
-Suivre les instructions pour se connecter à Convex et créer un **nouveau projet pour Clik**. Le fichier `packages/backend/.env.local` contient ensuite la configuration du déploiement utilisé par la CLI Convex, notamment `CONVEX_DEPLOYMENT`.
+Suivre les instructions de la CLI pour choisir ou créer un projet Convex. La CLI gère la cible du déploiement dans `packages/backend/.env.local` via `CONVEX_DEPLOYMENT`. Conserver ce fichier.
 
-### 2. Configurer les URL du frontend
+### 2. Configurer le frontend
 
-Créer `apps/web/.env` :
+Copier [`apps/web/.env.example`](apps/web/.env.example) puis remplacer les deux URL par celles du même déploiement Convex.
 
-```dotenv
-VITE_CONVEX_URL=https://ton-deploiement.convex.cloud
-VITE_CONVEX_SITE_URL=https://ton-deploiement.convex.site
+```bash
+cp -n apps/web/.env.example apps/web/.env
 ```
 
-Remplacer `ton-deploiement` par le nom du déploiement de développement créé à l’étape précédente. Les URL sont disponibles dans Convex :
+- `VITE_CONVEX_URL` correspond au backend Convex (`.convex.cloud`).
+- `VITE_CONVEX_SITE_URL` correspond aux routes HTTP de Convex (`.convex.site`), notamment pour l’authentification.
 
-- `VITE_CONVEX_URL` termine en `.cloud` et permet de communiquer avec le backend.
-- `VITE_CONVEX_SITE_URL` termine en `.site` et permet d’appeler ses routes HTTP, notamment celles de l’authentification.
+Toutes les variables préfixées par `VITE_` sont accessibles au navigateur. Garder les secrets exclusivement côté backend. Les fichiers locaux `.env` et `.env.local` sont ignorés par Git.
 
-Si Convex génère une variable nommée `CONVEX_URL` dans le fichier du backend, utiliser sa valeur pour `VITE_CONVEX_URL` dans le frontend.
+### 3. Configurer le déploiement Convex
 
-### 3. Configurer l’authentification sur Convex
+Le modèle [`packages/backend/.env.example`](packages/backend/.env.example) liste les variables à renseigner dans les paramètres du déploiement Convex. **Créer un fichier local ne transfère aucune valeur au déploiement.**
 
-**Les variables ajoutées dans un fichier `.env` local ne sont pas automatiquement transférées au déploiement Convex.** Les fonctions du backend lisent les variables configurées sur ce déploiement, via la CLI ou le dashboard Convex.
+| Variable | Valeur |
+| --- | --- |
+| `SITE_URL` | Origine de l’application, par défaut `http://localhost:3001` en développement. Utiliser l’adresse publique en production. |
+| `BETTER_AUTH_URL` | Facultative. Better Auth utilise `SITE_URL` par défaut. |
+| `BETTER_AUTH_SECRET` | Secret d’au moins 32 caractères. Générer une seule fois par déploiement avec `openssl rand -base64 32`. Conserver le secret existant lors des démarrages suivants. |
+| `RESEND_API_KEY` | Clé API Resend |
+| `EMAIL_FROM` | Expéditeur autorisé dans Resend, par exemple `Toma Stack <bonjour@example.com>` |
 
-Depuis le dossier backend :
+Pour un **nouveau déploiement**, on peut aussi importer les variables avec la CLI. Commencer par copier le modèle.
+
+```bash
+cp -n packages/backend/.env.example packages/backend/.env
+```
+
+Compléter les valeurs dans `packages/backend/.env`, décommenter les services souhaités puis vérifier la cible dans `packages/backend/.env.local` avant l’import.
 
 ```bash
 cd packages/backend
-bunx --bun convex env set SITE_URL http://localhost:3001
-bunx --bun convex env set BETTER_AUTH_URL http://localhost:3001
-bunx --bun convex env set BETTER_AUTH_SECRET "$(openssl rand -base64 32)"
+bunx --bun convex env set --from-file .env
 cd ../..
 ```
 
-`SITE_URL` définit l’origine autorisée de l’application. `BETTER_AUTH_URL` définit son URL de base pour l’authentification. Ces valeurs correspondent ici au serveur de développement local ; utiliser l’URL publique de l’application sur un déploiement de production.
-
-Générer `BETTER_AUTH_SECRET` une seule fois lors de la configuration initiale et conserver cette valeur lors des démarrages suivants.
-
-Les exemples utilisent `bunx --bun` pour exécuter la CLI avec Bun.
-
-### 4. Configurer les emails sur Convex
-
-La vérification d’email est activée dans ce boilerplate. **Resend doit être configuré pour terminer une inscription par email**, ainsi que pour réinitialiser un mot de passe.
-
-Dans les paramètres du déploiement Convex de développement, ajouter :
-
-| Variable         | Valeur à renseigner                                                             |
-| ---------------- | ------------------------------------------------------------------------------- |
-| `RESEND_API_KEY` | La clé API du compte Resend utilisé par Clik                                    |
-| `EMAIL_FROM`     | L’expéditeur configuré dans Resend, par exemple `Clik <bonjour@ton-domaine.fr>` |
-
-Ces variables peuvent aussi être définies avec `bunx --bun convex env set NOM_VARIABLE 'valeur'`, depuis `packages/backend`.
-
-### 5. Lancer l’application
-
-Depuis la racine du dépôt :
+### 4. Lancer l’application
 
 ```bash
 bun run dev
 ```
 
-Cette commande lance le frontend et le backend Convex en mode développement. Ouvrir **[http://localhost:3001](http://localhost:3001)**.
-
-Pour les démarrages suivants, `bun run dev` suffit si la configuration est déjà en place. Après une modification de `apps/web/.env`, redémarrer le serveur frontend.
-
-## Où configurer les variables ?
-
-| Emplacement                     | Usage                                                                                  |
-| ------------------------------- | -------------------------------------------------------------------------------------- |
-| `packages/backend/.env.local`   | Configuration locale de la CLI, notamment le déploiement ciblé par `CONVEX_DEPLOYMENT` |
-| `apps/web/.env`                 | Variables du frontend : URL Convex et configuration publique PostHog                   |
-| Variables du déploiement Convex | Configuration des fonctions backend : authentification, Resend, OAuth et R2            |
-
-Ne pas copier tout le fichier du backend dans celui du frontend. Ajouter uniquement les variables nécessaires à chaque emplacement. Les variables préfixées par `VITE_` sont accessibles au navigateur : elles ne doivent pas contenir de secrets. Les fichiers `.env` locaux sont ignorés par Git.
+Cette commande lance le frontend et le backend Convex en développement. Ouvrir [http://localhost:3001](http://localhost:3001). Redémarrer Vite après une modification de `apps/web/.env`.
 
 ## Services complémentaires
 
-Ces services sont nécessaires pour utiliser les fonctionnalités correspondantes.
-
 ### Connexion Google et GitHub
 
-Créer les applications OAuth auprès des fournisseurs concernés, puis ajouter leurs identifiants dans les **variables du déploiement Convex** :
+Créer les applications OAuth auprès des fournisseurs concernés, puis ajouter leurs identifiants dans les **variables du déploiement Convex**.
 
 | Fournisseur | Variables                                  |
 | ----------- | ------------------------------------------ |
@@ -113,7 +97,7 @@ Configurer également les URL de retour OAuth chez chaque fournisseur en fonctio
 
 ### Fichiers et avatars avec Cloudflare R2
 
-Configurer le bucket et ses accès dans Cloudflare, puis ajouter les variables suivantes dans **Convex** :
+Configurer le bucket et ses accès dans Cloudflare, puis ajouter les variables suivantes dans **Convex**.
 
 ```text
 R2_BUCKET
@@ -124,9 +108,11 @@ R2_SECRET_ACCESS_KEY
 
 Garder le bucket privé, sans accès public `r2.dev` ni domaine public. Utiliser un bucket différent pour chaque environnement et limiter les identifiants R2 au bucket concerné. Le navigateur envoie l’image à Convex, qui vérifie sa taille et sa signature avant de l’écrire dans R2. Les lectures utilisent des liens signés temporaires. Toute personne disposant d’un de ces liens peut lire l’objet jusqu’à son expiration. [Documentation Cloudflare](https://developers.cloudflare.com/r2/api/s3/presigned-urls/).
 
-La galerie accepte 50 images par compte, de 5 Mio chacune au maximum (JPEG, PNG ou WebP). Un avatar distinct peut aussi être au format GIF. La validation des signatures ne réalise pas un décodage complet des images. Les limites se règlent dans [imagePolicy.ts](packages/backend/convex/lib/imagePolicy.ts).
+Par défaut, la galerie accepte 50 images par compte, de 5 Mio chacune au maximum (JPEG, PNG ou WebP). Un avatar distinct peut aussi être au format GIF. La validation des signatures ne réalise pas un décodage complet des images. Les limites se règlent dans [app.config.ts](packages/config/app.config.ts) et les formats dans [imagePolicy.ts](packages/backend/convex/lib/imagePolicy.ts).
 
 La table Convex `images` associe chaque nouvel objet à un compte. Les envois en cours comptent dans le quota. Une tâche nettoie les envois interrompus après 15 minutes. Le remplacement de l’avatar déclenche la suppression de l’ancien une fois le nouveau enregistré. La suppression du compte déclenche le nettoyage des fichiers associés par lots.
+
+Mettre `features.uploads` à `false` masque la galerie et les options d’avatar et bloque les opérations publiques sur R2. Conserver les accès au bucket tant qu’il reste des fichiers à nettoyer.
 
 **Galeries existantes.** Les anciens objets `uploads/<uuid>` restent dans R2, hors de la galerie privée. Ils ne contiennent aucun identifiant de propriétaire. Pour les récupérer, vérifier leur attribution avant de les réimporter dans le bon compte. Les anciens avatars `avatars/<id du compte>/<uuid>` restent accessibles à leur propriétaire.
 
@@ -145,7 +131,7 @@ Les contrôles des adresses interviennent avant la recherche du compte, aussi po
 
 ### Analytics avec PostHog
 
-Ajouter les valeurs du projet PostHog dans **`apps/web/.env`** :
+Pour activer PostHog, renseigner les deux valeurs dans **`apps/web/.env`**.
 
 ```dotenv
 VITE_PUBLIC_POSTHOG_KEY=cle_publique_du_projet
@@ -156,30 +142,19 @@ Utiliser la clé publique du projet destinée au SDK web et l’hôte indiqué p
 
 ## Dépannage
 
-### « A provided trusted origin is invalid »
+### Variable Convex manquante ou origine invalide
 
-Vérifier que `SITE_URL` est définie **sur le déploiement Convex utilisé par l’application**, et pas seulement dans un fichier local :
+Le message `Missing or invalid Convex variables` indique les champs à corriger sur le déploiement. La configuration d’authentification est validée à son utilisation et celle de Resend lors d’un envoi.
 
-```bash
-cd packages/backend
-bunx --bun convex env get SITE_URL
-bunx --bun convex env set SITE_URL http://localhost:3001
-cd ../..
-```
+Si l’application refuse l’origine, vérifier que `SITE_URL` correspond à l’adresse ouverte dans le navigateur, port inclus. Vérifier également `BETTER_AUTH_URL` si elle est définie.
 
-Rafraîchir ensuite l’application à l’adresse `http://localhost:3001`.
-
-### « Object is missing the required field from » lors de l’inscription
-
-L’expéditeur transmis à l’action d’envoi provient de `EMAIL_FROM`. Vérifier que cette variable est renseignée sur Convex, ainsi que `RESEND_API_KEY`. Le champ `from` doit rester obligatoire.
-
-Une fois la configuration corrigée, utiliser la page `/verify-email` pour demander un nouvel email de vérification si le compte a déjà été créé.
+Si le compte a été créé sans réception du message de vérification, vérifier `RESEND_API_KEY` et `EMAIL_FROM`, puis demander un nouvel email sur `/verify-email`.
 
 ### « Could not find a declaration file for module react/jsx-runtime »
 
 Le backend utilise du JSX pour les emails. Il déclare donc `@types/react` dans ses dépendances de développement. Relancer `bun install` à la racine si ces types ne sont pas installés.
 
-Pour vérifier uniquement le TypeScript du backend, depuis la racine :
+Pour vérifier uniquement les types du backend, exécuter cette commande depuis la racine.
 
 ```bash
 bunx --bun tsc --project packages/backend/convex/tsconfig.json --noEmit
@@ -188,16 +163,16 @@ bunx --bun tsc --project packages/backend/convex/tsconfig.json --noEmit
 ## Structure du projet
 
 ```text
-clik/
+my-better-t-app/
 ├── apps/web/             # Frontend React + TanStack Start
 ├── packages/backend/    # Fonctions, authentification et schéma Convex
-├── packages/config/     # Configuration TypeScript partagée
-└── packages/env/        # Validation des variables du frontend
+├── packages/config/     # Configuration publique du projet et base TypeScript
+└── packages/env/        # Validation des variables du frontend et de Convex
 ```
 
 ## Commandes utiles
 
-À exécuter depuis la racine du dépôt :
+Exécuter ces commandes depuis la racine du dépôt.
 
 | Commande             | Description                                                  |
 | -------------------- | ------------------------------------------------------------ |

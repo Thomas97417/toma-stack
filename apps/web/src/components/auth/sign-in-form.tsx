@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { appConfig } from "@/lib/app";
 
 import { AuthHeading } from "./auth-heading";
 import { FormField } from "@/components/ui/form-field";
@@ -49,7 +50,7 @@ export default function SignInForm() {
     <>
       <AuthHeading
         title="Welcome back"
-        description="Sign in to your Toma Stack account."
+        description={`Sign in to your ${appConfig.name} account.`}
       />
       <SocialOptions />
       <form
@@ -94,7 +95,7 @@ export default function SignInForm() {
         </form.Subscribe>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to Toma Stack?{" "}
+        New to {appConfig.name}?{" "}
         <Link to="/sign-up" className="text-link">
           Create an account
         </Link>

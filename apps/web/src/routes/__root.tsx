@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 import CurrentUserProvider from "@/components/current-user-provider";
 import { RouterDevtoolsProvider } from "@/components/router-devtools-provider";
 import { authClient } from "@/lib/auth-client";
+import { analytics, appConfig } from "@/lib/app";
 import { getInitialToken } from "@/lib/auth-server";
 
 import Header from "../components/header";
@@ -29,10 +30,10 @@ const readInitialToken = createIsomorphicFn()
   .server(() => getInitialToken())
   .client(() => null);
 
-const options = {
-  api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
-  defaults: "2026-01-30",
-} as const;
+function Analytics({ children }: React.PropsWithChildren) {
+  if (!analytics) return children;
+  return <PostHogProvider {...analytics}>{children}</PostHogProvider>;
+}
 
 export interface RouterAppContext {
   queryClient: QueryClient;
@@ -50,11 +51,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Toma Stack",
+        title: appConfig.name,
       },
     ],
     links: [
-      { rel: "icon", href: "/toma.svg", type: "image/svg+xml" },
+      { rel: "icon", href: appConfig.logo },
       {
         rel: "preload",
         as: "font",
@@ -89,20 +90,17 @@ function RootDocument() {
       authClient={authClient}
       initialToken={context.initialToken}
     >
-      <html lang="en" suppressHydrationWarning>
+      <html lang={appConfig.language} suppressHydrationWarning>
         <head>
           <HeadContent />
         </head>
         <body>
-          <PostHogProvider
-            apiKey={import.meta.env.VITE_PUBLIC_POSTHOG_KEY}
-            options={options}
-          >
+          <Analytics>
             <ThemeProvider
               attribute="class"
-              defaultTheme="system"
+              defaultTheme={appConfig.theme.default}
               disableTransitionOnChange
-              storageKey="vite-ui-theme"
+              storageKey={appConfig.theme.storageKey}
             >
               <CurrentUserProvider>
                 <RouterDevtoolsProvider>
@@ -115,7 +113,7 @@ function RootDocument() {
               <Toaster richColors />
               <Scripts />
             </ThemeProvider>
-          </PostHogProvider>
+          </Analytics>
         </body>
       </html>
     </ConvexBetterAuthProvider>

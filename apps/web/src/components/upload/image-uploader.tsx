@@ -1,5 +1,8 @@
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
-import { galleryTypes } from "@my-better-t-app/backend/convex/lib/imagePolicy";
+import {
+  galleryTypes,
+  maxSizeMiB,
+} from "@my-better-t-app/backend/convex/lib/imagePolicy";
 import { useAction } from "convex/react";
 import { CloudUpload, Loader2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
@@ -116,7 +119,7 @@ export function ImageUploader() {
               {dragging ? "Drop your image here" : "Drag and drop an image"}
             </span>
             <span className="text-[0.8125rem] text-muted-foreground">
-              JPG, PNG or WebP up to 5 MB
+              JPG, PNG or WebP up to {maxSizeMiB} MB
             </span>
             <span className={buttonVariants({ className: "mt-3" })}>
               Choose image

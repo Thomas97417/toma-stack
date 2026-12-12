@@ -3,11 +3,12 @@ import {
   allowedTypes,
   galleryLimit,
   maxImageBytes,
+  maxSizeMiB,
 } from "@my-better-t-app/backend/convex/lib/imagePolicy";
 
 export function imageError(file: File, kind: "gallery" | "avatar") {
   if (!file.size || file.size > maxImageBytes) {
-    return "Choose a non-empty image up to 5 MB.";
+    return `Choose a non-empty image up to ${maxSizeMiB} MB.`;
   }
   if (!allowedTypes(kind).includes(file.type)) {
     return kind === "avatar"
@@ -27,7 +28,10 @@ export function uploadError(error: unknown) {
     }
     if (error.data === "InvalidImage")
       return "This image is invalid or unsupported.";
-    if (error.data === "ImageTooLarge") return "Choose an image up to 5 MB.";
+    if (error.data === "ImageTooLarge")
+      return `Choose an image up to ${maxSizeMiB} MB.`;
+    if (error.data === "UploadsDisabled")
+      return "Image uploads are unavailable.";
   }
   return "Upload failed. Please try again.";
 }

@@ -8,6 +8,7 @@ import { themeOptions, useTheme } from "@/components/theme-provider";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { appConfig } from "@/lib/app";
 import {
   SettingsCard,
   SettingsCardContent,
@@ -49,7 +50,7 @@ export default function AppearanceCard() {
         <RadioGroup
           aria-label="Theme"
           aria-describedby="theme-hint"
-          value={theme ?? "system"}
+          value={theme ?? appConfig.theme.default}
           onValueChange={setTheme}
           className="grid gap-3 sm:grid-cols-3 lg:gap-4"
         >

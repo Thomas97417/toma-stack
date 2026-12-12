@@ -14,6 +14,8 @@
     "@convex-dev/r2": "^0.11.1",
     "@convex-dev/rate-limiter": "^0.4.3",
     "@convex-dev/resend": "^0.2.10",
+    "@my-better-t-app/config": "workspace:*",
+    "@my-better-t-app/env": "workspace:*",
     "@react-email/render": "^2.3.2",
     "better-auth": "catalog:",
     "convex": "catalog:",
@@ -25,7 +27,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@my-better-t-app/config": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/react": "19.3.3",
     "typescript": "catalog:"

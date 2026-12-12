@@ -1,5 +1,7 @@
-export const maxImageBytes = 5 * 1024 * 1024;
-export const galleryLimit = 50;
+import { appConfig } from "@my-better-t-app/config/app";
+
+export const { galleryLimit, maxSizeMiB } = appConfig.images;
+export const maxImageBytes = maxSizeMiB * 1024 * 1024;
 export const galleryTypes = ["image/jpeg", "image/png", "image/webp"];
 export const avatarTypes = [...galleryTypes, "image/gif"];
 

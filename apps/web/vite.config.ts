@@ -1,3 +1,4 @@
+import { appConfig } from "@my-better-t-app/config/app";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -7,7 +8,7 @@ export default defineConfig({
   plugins: [tailwindcss(), tanstackStart(), viteReact()],
   resolve: { tsconfigPaths: true },
   server: {
-    port: 3001,
+    port: appConfig.devPort,
   },
   ssr: {
     noExternal: ["@convex-dev/better-auth"],

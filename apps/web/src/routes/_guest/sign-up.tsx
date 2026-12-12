@@ -1,16 +1,9 @@
+import { appConfig, pageMeta } from "@/lib/app";
 import { createFileRoute } from "@tanstack/react-router";
 import SignUpForm from "@/components/auth/sign-up-form";
 
 export const Route = createFileRoute("/_guest/sign-up")({
-  head: () => ({
-    meta: [
-      { title: "Sign Up — Toma Stack" },
-      {
-        name: "description",
-        content: "Create a new Toma Stack account.",
-      },
-    ],
-  }),
+  head: () => pageMeta("Sign Up", `Create a new ${appConfig.name} account.`),
   component: RouteComponent,
 });
 

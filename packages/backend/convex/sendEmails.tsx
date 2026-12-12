@@ -1,5 +1,7 @@
 "use node";
 import { components } from "./_generated/api";
+import { emailEnv } from "./env";
+import { appConfig } from "@my-better-t-app/config/app";
 import { Resend } from "@convex-dev/resend";
 import { internalAction } from "./_generated/server";
 import { v } from "convex/values";
@@ -14,9 +16,16 @@ import {
   Section,
 } from "react-email";
 
-export const resend: Resend = new Resend(components.resend, {
-  testMode: false,
-});
+function mailer() {
+  const { RESEND_API_KEY, EMAIL_FROM } = emailEnv();
+  return {
+    from: EMAIL_FROM,
+    resend: new Resend(components.resend, {
+      apiKey: RESEND_API_KEY,
+      testMode: false,
+    }),
+  };
+}
 
 function ResetPasswordEmail({ url }: { url: string }) {
   return (
@@ -74,17 +83,17 @@ function ResetPasswordEmail({ url }: { url: string }) {
 
 export const sendResetPasswordEmail = internalAction({
   args: {
-    from: v.string(),
     to: v.string(),
     url: v.string(),
   },
-  handler: async (ctx, { from, to, url }) => {
+  handler: async (ctx, { to, url }) => {
+    const { from, resend } = mailer();
     const html = await render(<ResetPasswordEmail url={url} />);
 
     await resend.sendEmail(ctx, {
       from,
       to,
-      subject: "Reset your password",
+      subject: `Reset your ${appConfig.name} password`,
       html,
     });
   },
@@ -145,17 +154,17 @@ function VerificationEmail({ url }: { url: string }) {
 
 export const sendVerificationEmail = internalAction({
   args: {
-    from: v.string(),
     to: v.string(),
     url: v.string(),
   },
-  handler: async (ctx, { from, to, url }) => {
+  handler: async (ctx, { to, url }) => {
+    const { from, resend } = mailer();
     const html = await render(<VerificationEmail url={url} />);
 
     await resend.sendEmail(ctx, {
       from,
       to,
-      subject: "Verify your email",
+      subject: `Verify your email for ${appConfig.name}`,
       html,
     });
   },

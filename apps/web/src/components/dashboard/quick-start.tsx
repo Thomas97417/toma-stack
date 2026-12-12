@@ -2,7 +2,7 @@ import { ArrowUpRight, BookOpen, Copy, SquareTerminal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import { repositoryUrl } from "@/lib/stack";
+import { setupGuideUrl } from "@/lib/app";
 
 const dashboardPath = "apps/web/src/routes/_authenticated/dashboard.tsx";
 
@@ -43,15 +43,17 @@ export function QuickStart() {
             <Copy />
           </Button>
         </div>
-        <a
-          href={repositoryUrl + "#readme"}
-          target="_blank"
-          rel="noreferrer"
-          className="text-link inline-flex items-center gap-2 text-sm"
-        >
-          <BookOpen className="size-4" /> Read the setup guide{" "}
-          <ArrowUpRight className="size-4" />
-        </a>
+        {setupGuideUrl && (
+          <a
+            href={setupGuideUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-link inline-flex items-center gap-2 text-sm"
+          >
+            <BookOpen className="size-4" /> Read the setup guide{" "}
+            <ArrowUpRight className="size-4" />
+          </a>
+        )}
       </CardContent>
     </Card>
   );

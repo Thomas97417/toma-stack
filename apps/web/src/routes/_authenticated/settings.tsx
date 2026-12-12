@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -7,6 +8,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
+import { useFeatures } from "@/hooks/use-features";
 
 import AppearanceCard from "@/components/settings/appearance-card";
 import ChangePasswordCard from "@/components/settings/change-password-card";
@@ -27,15 +29,11 @@ const sections = [
 type SettingsSearch = { section?: (typeof sections)[number]["section"] };
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({
-    meta: [
-      { title: "Settings — Toma Stack" },
-      {
-        name: "description",
-        content: "Manage your profile, security, sessions, and appearance.",
-      },
-    ],
-  }),
+  head: () =>
+    pageMeta(
+      "Settings",
+      "Manage your profile, security, sessions, and appearance.",
+    ),
   validateSearch: (search): SettingsSearch => ({
     section: sections.find((item) => item.section === search.section)?.section,
   }),
@@ -44,6 +42,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 
 function SettingsContent({ section }: SettingsSearch) {
   const user = useAuthenticatedUser();
+  const { uploads } = useFeatures();
   switch (section) {
     case "appearance":
       return <AppearanceCard />;
@@ -59,7 +58,7 @@ function SettingsContent({ section }: SettingsSearch) {
     default:
       return (
         <Card className="gap-0 divide-y py-0">
-          <ProfileImageCard image={user.image ?? undefined} />
+          {uploads && <ProfileImageCard image={user.image ?? undefined} />}
           <UpdateNameCard name={user.name} />
           <EmailCard />
         </Card>
