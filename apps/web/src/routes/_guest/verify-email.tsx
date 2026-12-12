@@ -1,7 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import VerifyEmailForm from "@/components/verify-email-form";
 
-export const Route = createFileRoute("/(auth)/verify-email")({
+export const Route = createFileRoute("/_guest/verify-email")({
   head: () => ({
     meta: [
       { title: "Verify Email — Toma Stack" },
@@ -11,11 +11,6 @@ export const Route = createFileRoute("/(auth)/verify-email")({
       },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    if (context.isAuthenticated) {
-      throw redirect({ to: "/dashboard" });
-    }
-  },
   component: RouteComponent,
 });
 

@@ -2,7 +2,7 @@ import { convexQuery } from "@convex-dev/react-query";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Authenticated, Unauthenticated } from "convex/react";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ExternalLink } from "lucide-react";
 
@@ -98,6 +98,7 @@ function StatusBadge() {
 }
 
 function HomeComponent() {
+  const user = useCurrentUser();
   return (
     <div className="flex flex-col items-center">
       {/* Hero */}
@@ -126,31 +127,33 @@ function HomeComponent() {
         </div>
 
         <div className="relative flex gap-3">
-          <Authenticated>
+          {user && (
             <Link to="/dashboard">
               <Button size="lg" className="hover:cursor-pointer gap-2">
                 Go to Dashboard
                 <ArrowRight className="size-4" />
               </Button>
             </Link>
-          </Authenticated>
-          <Unauthenticated>
-            <Link to="/sign-in">
-              <Button size="lg" className="hover:cursor-pointer gap-2">
-                Get Started
-                <ArrowRight className="size-4" />
-              </Button>
-            </Link>
-            <Link to="/sign-up">
-              <Button
-                variant="outline"
-                size="lg"
-                className="hover:cursor-pointer"
-              >
-                Create Account
-              </Button>
-            </Link>
-          </Unauthenticated>
+          )}
+          {user === null && (
+            <>
+              <Link to="/sign-in">
+                <Button size="lg" className="hover:cursor-pointer gap-2">
+                  Get Started
+                  <ArrowRight className="size-4" />
+                </Button>
+              </Link>
+              <Link to="/sign-up">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="hover:cursor-pointer"
+                >
+                  Create Account
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Stack pills */}

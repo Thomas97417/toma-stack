@@ -1,4 +1,5 @@
 import { authClient } from "@/lib/auth-client";
+import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
@@ -30,24 +31,25 @@ export default function SessionsCard() {
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [revokingAll, setRevokingAll] = useState(false);
   const router = useRouter();
+  const user = useAuthenticatedUser();
+  const { data: currentSession } = authClient.useSession();
+  const currentSessionId = currentSession?.session.id;
+  const queryKey = ["settings", user._id, "sessions", currentSessionId];
 
-  const { data: sessions, isLoading } = useQuery({
-    queryKey: ["sessions"],
+  const {
+    data: sessions,
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey,
+    enabled: !!currentSessionId,
+    staleTime: 30_000,
     queryFn: async () => {
-      const { data } = await authClient.listSessions();
+      const { data, error } = await authClient.listSessions();
+      if (error) throw new Error(error.message);
       return data;
     },
   });
-
-  const { data: currentSession } = useQuery({
-    queryKey: ["current-session"],
-    queryFn: async () => {
-      const { data } = await authClient.getSession();
-      return data;
-    },
-  });
-
-  const currentSessionId = currentSession?.session?.id;
 
   async function revokeSession(sessionId: string, sessionToken: string) {
     const isCurrent = sessionId === currentSessionId;
@@ -57,11 +59,11 @@ export default function SessionsCard() {
       {
         onSuccess: () => {
           if (isCurrent) {
-            router.navigate({ to: "/" });
+            router.navigate({ to: "/", replace: true });
             return;
           }
           toast.success("Session revoked.");
-          queryClient.invalidateQueries({ queryKey: ["sessions"] });
+          void queryClient.invalidateQueries({ queryKey });
         },
         onError: (error) => {
           toast.error(error.error.message);
@@ -78,7 +80,7 @@ export default function SessionsCard() {
       toast.error(error.message);
     } else {
       toast.success("All other sessions revoked.");
-      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+      void queryClient.invalidateQueries({ queryKey });
     }
     setRevokingAll(false);
   }
@@ -86,7 +88,11 @@ export default function SessionsCard() {
   function getDeviceIcon(userAgent: string | null | undefined) {
     if (!userAgent) return <Globe className="size-4" />;
     const ua = userAgent.toLowerCase();
-    if (ua.includes("mobile") || ua.includes("android") || ua.includes("iphone")) {
+    if (
+      ua.includes("mobile") ||
+      ua.includes("android") ||
+      ua.includes("iphone")
+    ) {
       return <Smartphone className="size-4" />;
     }
     return <Monitor className="size-4" />;
@@ -103,9 +109,7 @@ export default function SessionsCard() {
     return "Unknown browser";
   }
 
-  const otherSessions = sessions?.filter(
-    (s) => s.id !== currentSessionId,
-  );
+  const otherSessions = sessions?.filter((s) => s.id !== currentSessionId);
 
   return (
     <SettingsCard>
@@ -115,17 +119,19 @@ export default function SessionsCard() {
           description="Manage your active sessions across devices."
         />
         <div className="flex flex-col gap-2">
-          {isLoading ? (
+          {isPending ? (
             <>
               <Skeleton className="h-14 w-full" />
               <Skeleton className="h-14 w-full" />
             </>
+          ) : isError ? (
+            <p role="alert">Could not load active sessions.</p>
           ) : sessions?.length ? (
             sessions.map((session) => {
               const isCurrent = session.id === currentSessionId;
               return (
                 <div
-                  key={session.token}
+                  key={session.id}
                   className="flex items-center justify-between rounded-md border p-3"
                 >
                   <div className="flex items-center gap-3">

@@ -31,10 +31,7 @@ export default function DeleteAccountCard() {
   const handleDelete = async () => {
     await authClient.deleteUser({
       fetchOptions: {
-        onSuccess: () => {
-          navigate({ to: "/" });
-          location.reload();
-        },
+        onSuccess: () => navigate({ to: "/", replace: true }),
         onError: (error) => {
           toast.error(error.error.message);
         },

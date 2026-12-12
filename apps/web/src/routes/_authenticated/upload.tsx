@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { useMutation, usePaginatedQuery } from "convex/react";
 import { useRef, useState } from "react";
@@ -16,7 +16,7 @@ import { Loader2, Upload, X, ImageIcon } from "lucide-react";
 const MAX_SIZE = 5 * 1024 * 1024; // 1MB
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export const Route = createFileRoute("/upload")({
+export const Route = createFileRoute("/_authenticated/upload")({
   head: () => ({
     meta: [
       { title: "Upload — Toma Stack" },
@@ -26,11 +26,6 @@ export const Route = createFileRoute("/upload")({
       },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    if (!context.isAuthenticated) {
-      throw redirect({ to: "/sign-in" });
-    }
-  },
   component: UploadPage,
 });
 

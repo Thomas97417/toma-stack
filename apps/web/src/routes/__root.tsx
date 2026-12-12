@@ -10,11 +10,12 @@ import {
   useRouteContext,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { createServerFn } from "@tanstack/react-start";
+import { createIsomorphicFn } from "@tanstack/react-start";
 
 import { Toaster } from "@/components/ui/sonner";
+import CurrentUserProvider from "@/components/current-user-provider";
 import { authClient } from "@/lib/auth-client";
-import { getToken } from "@/lib/auth-server";
+import { getInitialToken } from "@/lib/auth-server";
 
 import Header from "../components/header";
 import ErrorBoundary from "../components/error-boundary";
@@ -23,9 +24,10 @@ import appCss from "../index.css?url";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PostHogProvider } from "posthog-js/react";
 
-const getAuth = createServerFn({ method: "GET" }).handler(async () => {
-  return await getToken();
-});
+// Only the initial document needs a server token. The provider owns it after hydration.
+const readInitialToken = createIsomorphicFn()
+  .server(() => getInitialToken())
+  .client(() => null);
 
 const options = {
   api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
@@ -60,15 +62,12 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   }),
 
   component: RootDocument,
-  beforeLoad: async (ctx) => {
-    const token = await getAuth();
-    if (token) {
-      ctx.context.convexQueryClient.serverHttpClient?.setAuth(token);
+  beforeLoad: async ({ context }) => {
+    const initialToken = await readInitialToken();
+    if (initialToken) {
+      context.convexQueryClient.serverHttpClient?.setAuth(initialToken);
     }
-    return {
-      isAuthenticated: !!token,
-      token,
-    };
+    return { initialToken };
   },
   errorComponent: ErrorBoundary,
   notFoundComponent: NotFound,
@@ -80,7 +79,7 @@ function RootDocument() {
     <ConvexBetterAuthProvider
       client={context.convexQueryClient.convexClient}
       authClient={authClient}
-      initialToken={context.token}
+      initialToken={context.initialToken}
     >
       <html lang="en" suppressHydrationWarning>
         <head>
@@ -97,12 +96,14 @@ function RootDocument() {
               disableTransitionOnChange
               storageKey="vite-ui-theme"
             >
-              <div className="grid h-svh grid-rows-[auto_1fr]">
-                <Header />
-                <div className="overflow-y-auto">
-                  <Outlet />
+              <CurrentUserProvider>
+                <div className="grid h-svh grid-rows-[auto_1fr]">
+                  <Header />
+                  <div className="overflow-y-auto">
+                    <Outlet />
+                  </div>
                 </div>
-              </div>
+              </CurrentUserProvider>
               <Toaster richColors />
               <TanStackRouterDevtools position="bottom-left" />
               <Scripts />

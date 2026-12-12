@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import z from "zod";
 
@@ -12,10 +12,6 @@ import { Label } from "./ui/label";
 import PasswordInput from "./ui/password-input";
 
 export default function SignInForm() {
-  const navigate = useNavigate({
-    from: "/",
-  });
-
   const form = useForm({
     defaultValues: {
       email: "",
@@ -29,9 +25,7 @@ export default function SignInForm() {
         },
         {
           onSuccess: () => {
-            navigate({
-              to: "/dashboard",
-            });
+            // GuestLayout redirects once Convex confirms the new session.
             toast.success("Sign in successful");
           },
           onError: (error) => {
@@ -149,7 +143,7 @@ export default function SignInForm() {
       </div>
 
       <div className="mt-4 text-center text-sm text-muted-foreground">
-        <span>Need an account?{" "}</span>
+        <span>Need an account? </span>
         <Link
           to="/sign-up"
           className="hover:underline hover:text-foreground cursor-pointer font-bold"

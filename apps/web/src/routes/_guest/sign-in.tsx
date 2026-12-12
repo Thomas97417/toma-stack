@@ -1,7 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import SignInForm from "@/components/sign-in-form";
 
-export const Route = createFileRoute("/(auth)/sign-in")({
+export const Route = createFileRoute("/_guest/sign-in")({
   head: () => ({
     meta: [
       { title: "Sign In — Toma Stack" },
@@ -11,11 +11,6 @@ export const Route = createFileRoute("/(auth)/sign-in")({
       },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    if (context.isAuthenticated) {
-      throw redirect({ to: "/dashboard" });
-    }
-  },
   component: RouteComponent,
 });
 

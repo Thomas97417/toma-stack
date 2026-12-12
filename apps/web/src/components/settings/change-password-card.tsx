@@ -1,8 +1,10 @@
 import { useForm } from "@tanstack/react-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { useAuthenticatedUser } from "@/hooks/use-current-user";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -17,6 +19,8 @@ import {
 import PasswordInput from "../ui/password-input";
 
 export default function ChangePasswordCard() {
+  const queryClient = useQueryClient();
+  const user = useAuthenticatedUser();
   const form = useForm({
     defaultValues: {
       currentPassword: "",
@@ -33,6 +37,9 @@ export default function ChangePasswordCard() {
         toast.error(error.message);
       } else {
         toast.success("Password changed successfully.");
+        void queryClient.invalidateQueries({
+          queryKey: ["settings", user._id, "sessions"],
+        });
         form.reset();
       }
     },

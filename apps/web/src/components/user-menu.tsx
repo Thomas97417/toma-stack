@@ -1,5 +1,4 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useCurrentUser } from "@/hooks/use-current-user";
 import { LogOut, Settings, Upload, User } from "lucide-react";
 
 import {
@@ -15,8 +14,11 @@ import { authClient } from "@/lib/auth-client";
 
 import { Button } from "./ui/button";
 
-export default function UserMenu() {
-  const user = useCurrentUser();
+export default function UserMenu({
+  user,
+}: {
+  user: { name: string; email: string };
+}) {
   const navigate = useNavigate();
 
   return (
@@ -27,16 +29,16 @@ export default function UserMenu() {
         }
       >
         <span className="hidden text-sm font-medium sm:inline-block">
-          {user?.name}
+          {user.name}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56 bg-card">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium leading-none">{user?.name}</p>
+              <p className="text-sm font-medium leading-none">{user.name}</p>
               <p className="text-muted-foreground text-xs leading-none">
-                {user?.email}
+                {user.email}
               </p>
             </div>
           </DropdownMenuLabel>
@@ -62,10 +64,7 @@ export default function UserMenu() {
           onClick={() => {
             authClient.signOut({
               fetchOptions: {
-                onSuccess: () => {
-                  navigate({ to: "/" });
-                  location.reload();
-                },
+                onSuccess: () => navigate({ to: "/", replace: true }),
               },
             });
           }}

@@ -9,17 +9,21 @@ import {
 import { Label } from "../ui/label";
 import { useForm } from "@tanstack/react-form";
 import { authClient } from "@/lib/auth-client";
+import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import { toast } from "sonner";
 import z from "zod";
 import { Button } from "../ui/button";
 import { Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
-export default function UpdateEmailCard({ email }: { email: string }) {
-  const { data: accounts } = useQuery({
-    queryKey: ["accounts"],
+export default function UpdateEmailCard() {
+  const user = useAuthenticatedUser();
+  const { data: accounts, isError } = useQuery({
+    queryKey: ["settings", user._id, "accounts"],
+    staleTime: 30_000,
     queryFn: async () => {
-      const { data } = await authClient.listAccounts();
+      const { data, error } = await authClient.listAccounts();
+      if (error) throw new Error(error.message);
       return data;
     },
   });
@@ -29,7 +33,7 @@ export default function UpdateEmailCard({ email }: { email: string }) {
     !accounts.some((account) => account.providerId === "credential");
 
   const form = useForm({
-    defaultValues: { newEmail: email },
+    defaultValues: { newEmail: user.email },
     onSubmit: async ({ value }) => {
       await authClient.changeEmail(
         { newEmail: value.newEmail },
@@ -72,7 +76,7 @@ export default function UpdateEmailCard({ email }: { email: string }) {
                   id="newEmail"
                   autoComplete="off"
                   required
-                  disabled={isSocialOnly}
+                  disabled={!accounts || isSocialOnly}
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
@@ -89,9 +93,11 @@ export default function UpdateEmailCard({ email }: { email: string }) {
         </SettingsCardContent>
         <SettingsCardFooter>
           <p className="text-sm text-muted-foreground">
-            {isSocialOnly
-              ? "Email is managed by your social login provider."
-              : "Please enter a valid email address."}
+            {isError
+              ? "Could not load linked accounts."
+              : isSocialOnly
+                ? "Email is managed by your social login provider."
+                : "Please enter a valid email address."}
           </p>
           <form.Subscribe>
             {(state) => (
@@ -99,7 +105,10 @@ export default function UpdateEmailCard({ email }: { email: string }) {
                 type="submit"
                 size="sm"
                 disabled={
-                  isSocialOnly || !state.canSubmit || state.isSubmitting
+                  !accounts ||
+                  isSocialOnly ||
+                  !state.canSubmit ||
+                  state.isSubmitting
                 }
               >
                 {state.isSubmitting ? (

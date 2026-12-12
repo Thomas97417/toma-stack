@@ -37,13 +37,12 @@ function createAuth(ctx: GenericCtx<DataModel>) {
       },
     },
     emailVerification: {
-      sendVerificationEmail: async ({ user, url, token }) => {
+      sendVerificationEmail: async ({ user, url }) => {
         const actionCtx = ctx as unknown as ActionCtx;
         await actionCtx.runAction(internal.sendEmails.sendVerificationEmail, {
           from: EMAIL_FROM,
           to: user.email,
           url,
-          token,
         });
       },
     },

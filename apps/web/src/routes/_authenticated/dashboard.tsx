@@ -1,5 +1,5 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useCurrentUser } from "@/hooks/use-current-user";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import {
   Card,
   CardContent,
@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Settings,
   Shield,
@@ -21,7 +20,7 @@ import {
   HardDrive,
 } from "lucide-react";
 
-export const Route = createFileRoute("/dashboard")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — Toma Stack" },
@@ -31,36 +30,22 @@ export const Route = createFileRoute("/dashboard")({
       },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    if (!context.isAuthenticated) {
-      throw redirect({ to: "/" });
-    }
-  },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const user = useCurrentUser();
+  const user = useAuthenticatedUser();
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
       {/* Header */}
       <div className="flex flex-col gap-1 pb-8">
-        {user ? (
-          <>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Welcome back, {user.name}
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              Here's an overview of your account.
-            </p>
-          </>
-        ) : (
-          <>
-            <Skeleton className="h-8 w-64" />
-            <Skeleton className="mt-1 h-4 w-48" />
-          </>
-        )}
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Welcome back, {user.name}
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          Here's an overview of your account.
+        </p>
       </div>
 
       {/* Quick actions */}

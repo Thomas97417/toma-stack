@@ -1,7 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import ResetPasswordForm from "@/components/reset-password-form";
 
-export const Route = createFileRoute("/(auth)/reset-password")({
+export const Route = createFileRoute("/_guest/reset-password")({
   head: () => ({
     meta: [
       { title: "Reset Password — Toma Stack" },
@@ -11,11 +11,6 @@ export const Route = createFileRoute("/(auth)/reset-password")({
       },
     ],
   }),
-  beforeLoad: async ({ context }) => {
-    if (context.isAuthenticated) {
-      throw redirect({ to: "/dashboard" });
-    }
-  },
   component: RouteComponent,
 });
 

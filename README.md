@@ -7,6 +7,7 @@ Le boilerplate inclut l’authentification Better Auth, la vérification d’ema
 ## Prérequis
 
 - Bun : le projet déclare la version `1.3.0` dans `package.json`.
+- Node.js 22.22.2 ou une version LTS plus récente pour la CLI Convex, Vite et les outils de test.
 - Un compte Convex pour créer le backend de Clik.
 - Un compte Resend et une adresse d’expédition configurée pour tester l’inscription par email.
 - OpenSSL pour générer le secret d’authentification avec la commande ci-dessous.
@@ -185,6 +186,8 @@ clik/
 | `bun run dev:web`    | Lancer uniquement le frontend                                |
 | `bun run dev:server` | Lancer uniquement le backend Convex en développement         |
 | `bun run build`      | Construire l’application pour la production                  |
+| `bun run check-types` | Vérifier les types du frontend, de Convex et de l’environnement |
+| `bun run --filter web test:auth` | Compiler le site et tester les redirections SSR sans contacter Convex |
 
 ## Documentation
 

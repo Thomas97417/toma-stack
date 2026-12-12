@@ -12,7 +12,7 @@ import {
   Text,
   Button,
   Section,
-} from "@react-email/components";
+} from "react-email";
 
 export const resend: Resend = new Resend(components.resend, {
   testMode: false,
@@ -148,9 +148,8 @@ export const sendVerificationEmail = internalAction({
     from: v.string(),
     to: v.string(),
     url: v.string(),
-    token: v.string(),
   },
-  handler: async (ctx, { from, to, url, token }) => {
+  handler: async (ctx, { from, to, url }) => {
     const html = await render(<VerificationEmail url={url} />);
 
     await resend.sendEmail(ctx, {
