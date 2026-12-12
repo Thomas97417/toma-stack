@@ -2,7 +2,7 @@ import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import type { Id } from "@my-better-t-app/backend/convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
@@ -18,7 +18,7 @@ export function DeleteImageButton({ id, url, number }: Props) {
       errorMessage="Could not delete the image. Please try again."
       onConfirm={async () => {
         await deleteImage({ id });
-        toast.success("Image deleted.");
+        toast.add({ type: "success", title: "Image deleted" });
       }}
       trigger={
         <Button

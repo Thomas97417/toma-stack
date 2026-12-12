@@ -11,7 +11,7 @@ import {
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import type { Id } from "@my-better-t-app/backend/convex/_generated/dataModel";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,7 +36,7 @@ export function NotificationCenter() {
     try {
       await markRead({ id });
     } catch {
-      toast.error("Could not update your notifications.");
+      toast.add({ type: "error", title: "Couldn’t update your notifications" });
     }
   }
 

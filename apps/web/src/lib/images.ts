@@ -33,5 +33,5 @@ export function uploadError(error: unknown) {
     if (error.data === "UploadsDisabled")
       return "Image uploads are unavailable.";
   }
-  return "Upload failed. Please try again.";
+  return "Please try again.";
 }

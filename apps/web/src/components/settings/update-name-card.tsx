@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
@@ -13,10 +13,14 @@ export default function UpdateNameCard({ name }: { name: string }) {
         { name: value.name },
         {
           onSuccess: () => {
-            toast.success("Name updated successfully.");
+            toast.add({ type: "success", title: "Display name updated" });
           },
           onError: (error) => {
-            toast.error(error.error.message);
+            toast.add({
+              type: "error",
+              title: "Couldn’t update your name",
+              description: error.error.message,
+            });
           },
         },
       );

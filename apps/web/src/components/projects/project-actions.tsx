@@ -1,7 +1,7 @@
 import { useMutation } from "convex/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { Pencil, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { projectError, type Project } from "./project";
@@ -41,7 +41,11 @@ export function ProjectActions({
         errorMessage={projectError}
         onConfirm={async () => {
           await remove({ id: row._id, updatedAt: row.updatedAt });
-          toast.success("Project deleted.");
+          toast.add({
+            type: "success",
+            title: "Project deleted",
+            description: row.name,
+          });
         }}
       />
     </div>

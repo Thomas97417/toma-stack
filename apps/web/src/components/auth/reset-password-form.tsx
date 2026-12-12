@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { KeyRound, Link2Off } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
@@ -27,9 +27,17 @@ export default function ResetPasswordForm() {
         token: token!,
       });
       if (error) {
-        toast.error(error.message || "Failed to reset password.");
+        toast.add({
+          type: "error",
+          title: "Couldn’t reset your password",
+          description: error.message,
+        });
       } else {
-        toast.success("Password reset successfully.");
+        toast.add({
+          type: "success",
+          title: "Password reset",
+          description: "Sign in with your new password.",
+        });
         navigate({ to: "/sign-in" });
       }
     },

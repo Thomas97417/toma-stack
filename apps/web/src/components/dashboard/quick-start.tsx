@@ -1,5 +1,5 @@
 import { ArrowUpRight, BookOpen, Copy, SquareTerminal } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { setupGuideUrl } from "@/lib/app";
@@ -10,9 +10,21 @@ export function QuickStart() {
   async function copyPath() {
     try {
       await navigator.clipboard.writeText(dashboardPath);
-      toast.success("File path copied.");
+      toast.add({
+        id: "copy-dashboard-path",
+        type: "success",
+        title: "File path copied",
+        description: null,
+        timeout: 2500,
+      });
     } catch {
-      toast.error("Select the file path to copy it manually.");
+      toast.add({
+        id: "copy-dashboard-path",
+        type: "error",
+        title: "Couldn’t copy the path",
+        description: "Select the file path to copy it manually.",
+        timeout: 6000,
+      });
     }
   }
 

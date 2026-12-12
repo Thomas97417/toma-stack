@@ -3,7 +3,7 @@ import { useMutation } from "convex/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { projectSchema } from "@my-better-t-app/backend/convex/lib/projectFields";
 import { Loader2, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProjectFormFields } from "./project-form-fields";
@@ -49,7 +49,11 @@ export function ProjectEditor({
         await create({ fields: result.data });
         onCreated();
       }
-      toast.success(project ? "Project updated." : "Project created.");
+      toast.add({
+        type: "success",
+        title: project ? "Project updated" : "Project created",
+        description: result.data.name,
+      });
       close();
     } catch (reason) {
       setError(projectError(reason));

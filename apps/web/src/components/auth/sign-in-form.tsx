@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
-import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
@@ -12,6 +12,7 @@ import { SocialOptions } from "./social-options";
 import { SubmitButton } from "./submit-button";
 
 export default function SignInForm() {
+  const navigate = useNavigate();
   const form = useForm({
     defaultValues: {
       email: "",
@@ -26,13 +27,30 @@ export default function SignInForm() {
         {
           onSuccess: () => {
             // GuestLayout redirects once Convex confirms the new session.
-            toast.success("Sign in successful");
+            toast.add({ type: "success", title: "Signed in" });
           },
           onError: (error) => {
-            if (error.error.status === 403) {
-              toast.error("Please verify your email before signing in.");
+            if (error.error.code === "EMAIL_NOT_VERIFIED") {
+              const id = toast.add({
+                id: "verify-email",
+                type: "warning",
+                title: "Verify your email to sign in",
+                description: "Open the verification link in your inbox.",
+                timeout: 10000,
+                actionProps: {
+                  children: "Request a new link",
+                  onClick: () => {
+                    toast.close(id);
+                    void navigate({ to: "/verify-email" });
+                  },
+                },
+              });
             } else {
-              toast.error(error.error.message || error.error.statusText);
+              toast.add({
+                type: "error",
+                title: "Couldn’t sign in",
+                description: error.error.message || error.error.statusText,
+              });
             }
           },
         },

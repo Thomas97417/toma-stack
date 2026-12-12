@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
@@ -30,10 +30,14 @@ export default function UpdateEmailCard() {
         { newEmail: value.newEmail },
         {
           onSuccess: () => {
-            toast.success("Email updated successfully.");
+            toast.add({ type: "success", title: "Email address updated" });
           },
           onError: (error) => {
-            toast.error(error.error.message);
+            toast.add({
+              type: "error",
+              title: "Couldn’t update your email",
+              description: error.error.message,
+            });
           },
         },
       );

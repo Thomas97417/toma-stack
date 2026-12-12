@@ -1,26 +1,24 @@
 import { FileUploader } from "@/components/ui/file-uploader";
-import { useState } from "react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import {
   avatarTypes,
   maxSizeMiB,
 } from "@my-better-t-app/backend/convex/lib/imagePolicy";
-import { useAction, useQuery } from "convex/react";
-import { toast } from "sonner";
+import { useQuery } from "convex/react";
 import { Loader2, Camera, User } from "lucide-react";
 
 import { SettingsCardContent, SettingsCardHeader } from "./settings-card";
 
 import { useImagePreview } from "@/hooks/use-image-preview";
-import { imageError, uploadError } from "@/lib/images";
+import { useImageUpload } from "@/hooks/use-image-upload";
+import { imageError } from "@/lib/images";
 
 export default function ProfileImageCard({
   image,
 }: {
   image: string | undefined;
 }) {
-  const upload = useAction(api.r2.upload);
-  const [pendingPhoto, setFile] = useState<File | null>(null);
+  const { upload, pendingFile: pendingPhoto } = useImageUpload("avatar");
   const isUploading = pendingPhoto !== null;
   const preview = useImagePreview(pendingPhoto);
 
@@ -30,19 +28,6 @@ export default function ProfileImageCard({
   );
 
   const imageUrl = preview ?? avatar;
-
-  async function processFile(file: File) {
-    if (isUploading) return;
-    setFile(file);
-    try {
-      await upload({ kind: "avatar", bytes: await file.arrayBuffer() });
-      toast.success("Profile image updated.");
-    } catch (error) {
-      toast.error(uploadError(error));
-    } finally {
-      setFile(null);
-    }
-  }
 
   return (
     <SettingsCardContent>
@@ -56,7 +41,7 @@ export default function ProfileImageCard({
           label="Change profile picture"
           disabled={isUploading}
           validate={(file) => imageError(file, "avatar")}
-          onSelect={processFile}
+          onSelect={upload}
           className="group [&>*]:pointer-events-none relative grid size-20 shrink-0 cursor-pointer place-items-center rounded-full bg-secondary text-secondary-foreground ring-2 ring-transparent ring-offset-2 ring-offset-card transition-shadow hover:ring-primary/40 disabled:pointer-events-none data-[dragging=true]:ring-primary sm:size-24"
         >
           {imageUrl ? (

@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
@@ -32,9 +32,17 @@ export default function ChangePasswordCard() {
         revokeOtherSessions: true,
       });
       if (error) {
-        toast.error(error.message);
+        toast.add({
+          type: "error",
+          title: "Couldn’t change your password",
+          description: error.message,
+        });
       } else {
-        toast.success("Password changed successfully.");
+        toast.add({
+          type: "success",
+          title: "Password changed",
+          description: "You’ve been signed out on all other devices.",
+        });
         void queryClient.invalidateQueries({
           queryKey: ["settings", user._id, "sessions"],
         });

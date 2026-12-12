@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
@@ -32,12 +32,18 @@ export default function SignUpForm() {
             navigate({
               to: "/verify-email",
             });
-            toast.success(
-              "Sign up successful, please check your email for verification.",
-            );
+            toast.add({
+              type: "success",
+              title: "Account created",
+              description: "Check your inbox for a verification link.",
+            });
           },
           onError: (error) => {
-            toast.error(error.error.message || error.error.statusText);
+            toast.add({
+              type: "error",
+              title: "Couldn’t create your account",
+              description: error.error.message || error.error.statusText,
+            });
           },
         },
       );

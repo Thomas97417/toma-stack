@@ -2,7 +2,7 @@ import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { Layers, Loader2, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { projectError } from "./project";
@@ -14,9 +14,13 @@ export function ProjectWelcome({ create }: { create: () => void }) {
     setBusy(true);
     try {
       await seed({});
-      toast.success("Sample projects added.");
+      toast.add({ type: "success", title: "Sample projects added" });
     } catch (error) {
-      toast.error(projectError(error));
+      toast.add({
+        type: "error",
+        title: "Couldn’t add sample projects",
+        description: projectError(error),
+      });
       setBusy(false);
     }
   }

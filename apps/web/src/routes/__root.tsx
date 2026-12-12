@@ -11,7 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toast";
 import CurrentUserProvider from "@/components/current-user-provider";
 import { RouterDevtoolsProvider } from "@/components/router-devtools-provider";
 import { authClient } from "@/lib/auth-client";
@@ -122,7 +122,7 @@ function RootDocument() {
                   </main>
                 </RouterDevtoolsProvider>
               </CurrentUserProvider>
-              <Toaster richColors />
+              <Toaster />
               <Scripts />
             </ThemeProvider>
           </Analytics>

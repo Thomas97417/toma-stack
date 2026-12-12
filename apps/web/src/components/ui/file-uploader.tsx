@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 type Props = {
   accept: string[];
@@ -25,10 +25,17 @@ export function FileUploader({
 
   function choose(files: FileList | null) {
     if (disabled || !files?.length) return;
-    if (files.length > 1) return toast.error("Choose one file at a time.");
     const file = files[0];
-    const message = validate(file);
-    if (message) return toast.error(message);
+    const message =
+      files.length > 1 ? "Choose one file at a time." : validate(file);
+    if (message) {
+      toast.add({
+        type: "warning",
+        title: "File not accepted",
+        description: message,
+      });
+      return;
+    }
     onSelect(file);
   }
 

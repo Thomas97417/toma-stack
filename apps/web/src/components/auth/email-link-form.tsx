@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { KeyRound, MailCheck, Mail } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import z from "zod";
 import { authClient } from "@/lib/auth-client";
 import { AuthHeading, BackToSignIn } from "./auth-heading";
@@ -28,14 +28,20 @@ export function EmailLinkForm({ purpose }: { purpose: "verify" | "reset" }) {
               redirectTo: "/reset-password",
             });
         if (error) {
-          toast.error(
-            error.message || "Unable to send email. Please try again.",
-          );
+          toast.add({
+            type: "error",
+            title: "Couldn’t send the email",
+            description: error.message || "Please try again.",
+          });
           return;
         }
         setSent(true);
       } catch {
-        toast.error("Something went wrong. Please try again.");
+        toast.add({
+          type: "error",
+          title: "Couldn’t send the email",
+          description: "Please try again.",
+        });
       }
     },
   });

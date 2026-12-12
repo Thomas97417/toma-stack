@@ -1,37 +1,26 @@
-import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import {
   galleryTypes,
   maxSizeMiB,
 } from "@my-better-t-app/backend/convex/lib/imagePolicy";
-import { useAction } from "convex/react";
 import { CloudUpload, Loader2, Upload, X } from "lucide-react";
 import { FileUploader } from "@/components/ui/file-uploader";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useImagePreview } from "@/hooks/use-image-preview";
-import { imageError, uploadError } from "@/lib/images";
+import { useImageUpload } from "@/hooks/use-image-upload";
+import { imageError } from "@/lib/images";
 
 export function ImageUploader() {
-  const upload = useAction(api.r2.upload);
+  const { upload, pendingFile } = useImageUpload("gallery");
   const [selected, setSelected] = useState<File | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const uploading = pendingFile !== null;
   const preview = useImagePreview(selected);
 
   async function handleUpload() {
     if (!selected || uploading) return;
-    setUploading(true);
-    try {
-      await upload({ kind: "gallery", bytes: await selected.arrayBuffer() });
-      toast.success("Image uploaded successfully.");
-      setSelected(null);
-    } catch (error) {
-      toast.error(uploadError(error));
-    } finally {
-      setUploading(false);
-    }
+    if (await upload(selected)) setSelected(null);
   }
 
   return (

@@ -1,7 +1,7 @@
 import { authClient } from "@/lib/auth-client";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { Button } from "../ui/button";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -51,11 +51,15 @@ export default function SessionsCard() {
             router.navigate({ to: "/", replace: true });
             return;
           }
-          toast.success("Session revoked.");
+          toast.add({ type: "success", title: "Session revoked" });
           void queryClient.invalidateQueries({ queryKey });
         },
         onError: (error) => {
-          toast.error(error.error.message);
+          toast.add({
+            type: "error",
+            title: "Couldn’t revoke this session",
+            description: error.error.message,
+          });
         },
       },
     );
@@ -66,9 +70,13 @@ export default function SessionsCard() {
     setRevokingAll(true);
     const { error } = await authClient.revokeOtherSessions();
     if (error) {
-      toast.error(error.message);
+      toast.add({
+        type: "error",
+        title: "Couldn’t revoke other sessions",
+        description: error.message,
+      });
     } else {
-      toast.success("All other sessions revoked.");
+      toast.add({ type: "success", title: "All other sessions revoked" });
       void queryClient.invalidateQueries({ queryKey });
     }
     setRevokingAll(false);
