@@ -1,0 +1,20 @@
+{
+  "name": "create-toma-stack",
+  "version": "0.1.0",
+  "description": "Générateur de projets TanStack Start et Convex à partir de Toma Stack",
+  "bin": {
+    "create-toma-stack": "./cli.mjs"
+  },
+  "files": ["cli.mjs", "template.tgz"],
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Thomas97417/toma-stack.git",
+    "directory": "tools/create-toma-stack"
+  },
+  "scripts": {
+    "prepack": "node prepare-template.mjs"
+  }
+}

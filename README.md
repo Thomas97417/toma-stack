@@ -4,6 +4,27 @@ Ce starter associe React, TanStack Start et Convex. Il inclut Better Auth, les e
 
 Après connexion, ouvrir **Projects** pour explorer un CRUD complet, avec huit exemples facultatifs. Les [instructions de déploiement](docs/deploiement.md) couvrent Convex et le serveur web.
 
+## Créer un projet avec Bun
+
+Utiliser Node.js `22.22.2` ou une version LTS plus récente, Bun `1.4.5` et la commande `tar`. Depuis le dossier parent, créer le projet puis lancer l’assistant de configuration.
+
+```bash
+bun create toma-stack@latest mon-projet
+cd mon-projet
+bun install
+bun run setup
+```
+
+Après l’assistant, vérifier les URL du frontend et renseigner les variables sur le déploiement Convex. Les emails de compte nécessitent un expéditeur configuré dans Resend. [Configuration du frontend](#2-configurer-le-frontend) · [Configuration de Convex](#3-configurer-le-déploiement-convex)
+
+Démarrer les serveurs depuis la racine du projet.
+
+```bash
+bun run dev
+```
+
+L’application est accessible à l’adresse [http://localhost:3001](http://localhost:3001).
+
 ## Personnaliser un projet
 
 Modifier [`packages/config/app.config.ts`](packages/config/app.config.ts) pour adapter le starter. Vite, l’application et Convex partagent ce fichier. **Toutes ses valeurs sont publiques.**
