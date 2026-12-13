@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
@@ -5,6 +6,7 @@ import z from "zod";
 
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
 import { ProfileField } from "./profile-field";
 
 export default function UpdateEmailCard() {
@@ -30,13 +32,13 @@ export default function UpdateEmailCard() {
         { newEmail: value.newEmail },
         {
           onSuccess: () => {
-            toast.add({ type: "success", title: "Email address updated" });
+            toast.add({ type: "success", title: m.profile_email_updated() });
           },
           onError: (error) => {
             toast.add({
               type: "error",
-              title: "Couldn’t update your email",
-              description: error.error.message,
+              title: m.profile_email_error(),
+              description: authError(error.error),
             });
           },
         },
@@ -44,12 +46,13 @@ export default function UpdateEmailCard() {
     },
     validators: {
       onSubmit: z.object({
-        newEmail: z.email("Invalid email address"),
+        newEmail: z.email(m.auth_email_invalid()),
       }),
     },
   });
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         form.handleSubmit();
@@ -63,14 +66,14 @@ export default function UpdateEmailCard() {
             {([saving, canSubmit]) => (
               <ProfileField
                 field={field}
-                label="Email address"
+                label={m.profile_email()}
                 type="email"
                 description={
                   isError
-                    ? "Could not load linked accounts."
+                    ? m.profile_email_linked_error()
                     : isSocialOnly
-                      ? "Your social login provider manages this address."
-                      : "Use this email to sign in and recover your account."
+                      ? m.profile_email_social()
+                      : m.profile_email_hint()
                 }
                 disabled={!accounts || isSocialOnly}
                 saving={saving}

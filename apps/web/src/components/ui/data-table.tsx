@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "./button";
@@ -74,26 +75,28 @@ export function DataTable<T>({
       </div>
       {pagination && (
         <footer className="flex items-center justify-between gap-2 border-t px-4 py-3 text-sm text-muted-foreground sm:px-6">
-          <span aria-live="polite">Page {pagination.current}</span>
+          <span aria-live="polite">
+            {m.page_number({ page: pagination.current })}
+          </span>
           <div className="flex gap-2 text-foreground">
             <Button
               size="sm"
               variant="outline"
-              aria-label="Previous page"
+              aria-label={m.previous_page()}
               disabled={pagination.current === 1 || pagination.loading}
               onClick={pagination.previous}
             >
               <ChevronLeft />
-              <span className="hidden sm:inline">Previous</span>
+              <span className="hidden sm:inline">{m.previous()}</span>
             </Button>
             <Button
               size="sm"
               variant="outline"
-              aria-label="Next page"
+              aria-label={m.next_page()}
               disabled={!pagination.hasNext || pagination.loading}
               onClick={pagination.next}
             >
-              {pagination.loading ? "Loading…" : "Next"}
+              {pagination.loading ? m.loading() : m.next()}
               <ChevronRight />
             </Button>
           </div>

@@ -1,4 +1,6 @@
+import { m } from "@/paraglide/messages.js";
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
@@ -51,14 +53,14 @@ export default function SessionsCard() {
             router.navigate({ to: "/", replace: true });
             return;
           }
-          toast.add({ type: "success", title: "Session revoked" });
+          toast.add({ type: "success", title: m.sessions_revoked() });
           void queryClient.invalidateQueries({ queryKey });
         },
         onError: (error) => {
           toast.add({
             type: "error",
-            title: "Couldn’t revoke this session",
-            description: error.error.message,
+            title: m.sessions_revoke_error(),
+            description: authError(error.error),
           });
         },
       },
@@ -72,11 +74,11 @@ export default function SessionsCard() {
     if (error) {
       toast.add({
         type: "error",
-        title: "Couldn’t revoke other sessions",
-        description: error.message,
+        title: m.sessions_revoke_others_error(),
+        description: authError(error),
       });
     } else {
-      toast.add({ type: "success", title: "All other sessions revoked" });
+      toast.add({ type: "success", title: m.sessions_others_revoked() });
       void queryClient.invalidateQueries({ queryKey });
     }
     setRevokingAll(false);
@@ -88,8 +90,8 @@ export default function SessionsCard() {
     <SettingsCard>
       <SettingsCardContent>
         <SettingsCardHeader
-          title="Active sessions"
-          description="Review the browsers and devices signed in to your account."
+          title={m.sessions_title()}
+          description={m.sessions_description()}
         />
         <div className="flex flex-col gap-2">
           {isPending ? (
@@ -98,7 +100,7 @@ export default function SessionsCard() {
               <Skeleton className="h-14 w-full" />
             </>
           ) : isError ? (
-            <p role="alert">Could not load active sessions.</p>
+            <p role="alert">{m.sessions_error()}</p>
           ) : sessions?.length ? (
             sessions.map((session) => (
               <SessionRow
@@ -110,13 +112,13 @@ export default function SessionsCard() {
               />
             ))
           ) : (
-            <p className="text-sm text-muted-foreground">No active sessions.</p>
+            <p className="text-sm text-muted-foreground">{m.sessions_empty()}</p>
           )}
         </div>
       </SettingsCardContent>
       <SettingsCardFooter>
         <p className="text-sm text-muted-foreground">
-          Revoke access from devices you don't recognize.
+          {m.sessions_hint()}
         </p>
         <Button
           size="sm"
@@ -127,7 +129,7 @@ export default function SessionsCard() {
           {revokingAll ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
-            "Revoke all others"
+            m.sessions_revoke_others()
           )}
         </Button>
       </SettingsCardFooter>

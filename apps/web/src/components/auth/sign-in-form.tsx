@@ -1,9 +1,11 @@
+import { m } from "@/paraglide/messages.js";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
 import { appConfig } from "@/lib/app";
 
 import { AuthHeading } from "./auth-heading";
@@ -27,18 +29,18 @@ export default function SignInForm() {
         {
           onSuccess: () => {
             // GuestLayout redirects once Convex confirms the new session.
-            toast.add({ type: "success", title: "Signed in" });
+            toast.add({ type: "success", title: m.auth_signed_in() });
           },
           onError: (error) => {
             if (error.error.code === "EMAIL_NOT_VERIFIED") {
               const id = toast.add({
                 id: "verify-email",
                 type: "warning",
-                title: "Verify your email to sign in",
-                description: "Open the verification link in your inbox.",
+                title: m.auth_verify_to_sign_in(),
+                description: m.auth_open_verification_link(),
                 timeout: 10000,
                 actionProps: {
-                  children: "Request a new link",
+                  children: m.auth_request_new_link(),
                   onClick: () => {
                     toast.close(id);
                     void navigate({ to: "/verify-email" });
@@ -48,8 +50,8 @@ export default function SignInForm() {
             } else {
               toast.add({
                 type: "error",
-                title: "Couldn’t sign in",
-                description: error.error.message || error.error.statusText,
+                title: m.auth_sign_in_error(),
+                description: authError(error.error),
               });
             }
           },
@@ -58,8 +60,8 @@ export default function SignInForm() {
     },
     validators: {
       onSubmit: z.object({
-        email: z.email("Invalid email address"),
-        password: z.string().min(8, "Password must be at least 8 characters"),
+        email: z.email(m.auth_email_invalid()),
+        password: z.string().min(8, m.auth_password_min()),
       }),
     },
   });
@@ -67,11 +69,12 @@ export default function SignInForm() {
   return (
     <>
       <AuthHeading
-        title="Welcome back"
-        description={`Sign in to your ${appConfig.name} account.`}
+        title={m.welcome_back()}
+        description={m.auth_sign_in_description({ appName: appConfig.name })}
       />
       <SocialOptions />
       <form
+        noValidate
         onSubmit={(event) => {
           event.preventDefault();
           form.handleSubmit();
@@ -82,10 +85,10 @@ export default function SignInForm() {
           {(field) => (
             <FormField
               field={field}
-              label="Email"
+              label={m.auth_email()}
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder={m.auth_email_example()}
             />
           )}
         </form.Field>
@@ -93,29 +96,29 @@ export default function SignInForm() {
           {(field) => (
             <FormField
               field={field}
-              label="Password"
+              label={m.auth_password()}
               type="password"
               autoComplete="current-password"
-              placeholder="Enter your password"
+              placeholder={m.auth_enter_password()}
               action={
                 <Link
                   to="/forgot-password"
                   className="text-link text-[0.8125rem]"
                 >
-                  Forgot password?
+                  {m.auth_forgot_password()}
                 </Link>
               }
             />
           )}
         </form.Field>
         <form.Subscribe>
-          {(state) => <SubmitButton state={state}>Sign in</SubmitButton>}
+          {(state) => <SubmitButton state={state}>{m.sign_in()}</SubmitButton>}
         </form.Subscribe>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to {appConfig.name}?{" "}
+        {m.auth_new_to_app({ appName: appConfig.name })}{" "}
         <Link to="/sign-up" className="text-link">
-          Create an account
+          {m.auth_create_an_account()}
         </Link>
       </p>
       <p className="mt-3 text-center text-[0.8125rem] text-muted-foreground">
@@ -123,7 +126,7 @@ export default function SignInForm() {
           to="/verify-email"
           className="underline-offset-4 hover:text-primary hover:underline"
         >
-          Resend verification email
+          {m.auth_resend_verification()}
         </Link>
       </p>
     </>

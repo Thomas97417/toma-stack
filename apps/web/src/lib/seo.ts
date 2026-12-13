@@ -1,6 +1,12 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
 import { env } from "@my-better-t-app/env/web";
+import {
+  baseLocale,
+  getLocale,
+  locales,
+  localizeUrl,
+} from "@/paraglide/runtime.js";
 import { appConfig } from "./app";
 
 const requestOrigin = createIsomorphicFn()
@@ -15,10 +21,26 @@ export function siteOrigin() {
 
 export function publicMeta(path: string, title: string, description: string) {
   const origin = siteOrigin();
-  const url = new URL(path, origin).href;
-  const image = new URL("/generated/share.png", origin).href;
+  const locale = getLocale();
+  const page = new URL(path, origin);
+  const url = localizeUrl(page, { locale }).href;
+  const image = new URL(
+    locale === baseLocale
+      ? "/generated/share.png"
+      : `/generated/share-${locale}.png`,
+    origin,
+  ).href;
+  const alternates = locales.map((lang) => ({
+    rel: "alternate",
+    hrefLang: lang,
+    href: localizeUrl(page, { locale: lang }).href,
+  }));
+
   return {
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      ...(new Set(alternates.map(({ href }) => href)).size > 1 ? alternates : []),
+    ],
     meta: [
       { title },
       { name: "description", content: description },

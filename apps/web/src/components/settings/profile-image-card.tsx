@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { FileUploader } from "@/components/ui/file-uploader";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import {
@@ -32,13 +33,13 @@ export default function ProfileImageCard({
   return (
     <SettingsCardContent>
       <SettingsCardHeader
-        title="Profile picture"
-        description="Choose a photo or drop it onto your avatar."
+        title={m.profile_photo()}
+        description={m.profile_photo_description()}
       />
       <div className="flex items-center gap-4 sm:gap-6">
         <FileUploader
           accept={avatarTypes}
-          label="Change profile picture"
+          label={m.profile_photo_change()}
           disabled={isUploading}
           validate={(file) => imageError(file, "avatar")}
           onSelect={upload}
@@ -62,9 +63,9 @@ export default function ProfileImageCard({
           </span>
         </FileUploader>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          JPG, PNG, GIF or WebP up to {maxSizeMiB} MB.
+          {m.profile_photo_hint({ size: maxSizeMiB })}
           <br />
-          Your current photo stays in place if the upload fails.
+          {m.profile_photo_failure_hint()}
         </p>
       </div>
     </SettingsCardContent>

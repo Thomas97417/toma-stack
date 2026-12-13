@@ -1,9 +1,11 @@
+import { m } from "@/paraglide/messages.js";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
 import { useAuthenticatedUser } from "@/hooks/use-current-user";
 
 import { Button } from "@/components/ui/button";
@@ -34,14 +36,14 @@ export default function ChangePasswordCard() {
       if (error) {
         toast.add({
           type: "error",
-          title: "Couldn’t change your password",
-          description: error.message,
+          title: m.settings_password_error(),
+          description: authError(error),
         });
       } else {
         toast.add({
           type: "success",
-          title: "Password changed",
-          description: "You’ve been signed out on all other devices.",
+          title: m.settings_password_changed(),
+          description: m.settings_password_changed_description(),
         });
         void queryClient.invalidateQueries({
           queryKey: ["settings", user._id, "sessions"],
@@ -52,14 +54,16 @@ export default function ChangePasswordCard() {
     validators: {
       onSubmit: z
         .object({
-          currentPassword: z.string().min(1, "Current password is required."),
+          currentPassword: z
+            .string()
+            .min(1, m.settings_current_password_required()),
           newPassword: z
             .string()
-            .min(8, "New password must be at least 8 characters."),
+            .min(8, m.auth_password_min()),
           confirmPassword: z.string(),
         })
         .refine((data) => data.newPassword === data.confirmPassword, {
-          message: "Passwords do not match.",
+          message: m.auth_password_mismatch(),
           path: ["confirmPassword"],
         }),
     },
@@ -67,6 +71,7 @@ export default function ChangePasswordCard() {
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -76,17 +81,17 @@ export default function ChangePasswordCard() {
       <SettingsCard>
         <SettingsCardContent>
           <SettingsCardHeader
-            title="Password"
-            description="Changing your password signs you out on all other devices."
+            title={m.auth_password()}
+            description={m.settings_change_password_description()}
           />
           <form.Field name="currentPassword">
             {(field) => (
               <FormField
                 field={field}
-                label="Current password"
+                label={m.settings_current_password()}
                 type="password"
                 autoComplete="current-password"
-                placeholder="Current password"
+                placeholder={m.settings_current_password()}
               />
             )}
           </form.Field>
@@ -95,10 +100,10 @@ export default function ChangePasswordCard() {
               {(field) => (
                 <FormField
                   field={field}
-                  label="New password"
+                  label={m.auth_new_password()}
                   type="password"
                   autoComplete="new-password"
-                  placeholder="New password"
+                  placeholder={m.auth_new_password()}
                 />
               )}
             </form.Field>
@@ -106,10 +111,10 @@ export default function ChangePasswordCard() {
               {(field) => (
                 <FormField
                   field={field}
-                  label="Confirm new password"
+                  label={m.auth_confirm_password()}
                   type="password"
                   autoComplete="new-password"
-                  placeholder="Repeat password"
+                  placeholder={m.auth_repeat_password()}
                 />
               )}
             </form.Field>
@@ -117,7 +122,7 @@ export default function ChangePasswordCard() {
         </SettingsCardContent>
         <SettingsCardFooter>
           <p className="text-sm text-muted-foreground">
-            Use at least 8 characters.
+            {m.settings_password_hint()}
           </p>
           <form.Subscribe>
             {(state) => (
@@ -125,7 +130,7 @@ export default function ChangePasswordCard() {
                 type="submit"
                 disabled={!state.canSubmit || state.isSubmitting}
               >
-                {state.isSubmitting ? "Saving…" : "Update password"}
+                {state.isSubmitting ? m.saving() : m.settings_change_password()}
               </Button>
             )}
           </form.Subscribe>

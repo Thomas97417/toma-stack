@@ -17,6 +17,7 @@ import { RouterDevtoolsProvider } from "@/components/router-devtools-provider";
 import { authClient } from "@/lib/auth-client";
 import { analytics, appConfig } from "@/lib/app";
 import { getInitialToken } from "@/lib/auth-server";
+import { baseLocale, getLocale } from "@/paraglide/runtime.js";
 
 import Header from "../components/header";
 import ErrorBoundary from "../components/error-boundary";
@@ -67,7 +68,13 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         href: "/generated/icon-180.png",
         sizes: "180x180",
       },
-      { rel: "manifest", href: "/generated/site.webmanifest" },
+      {
+        rel: "manifest",
+        href:
+          getLocale() === baseLocale
+            ? "/generated/site.webmanifest"
+            : `/generated/site-${getLocale()}.webmanifest`,
+      },
       {
         rel: "preload",
         as: "font",
@@ -102,7 +109,7 @@ function RootDocument() {
       authClient={authClient}
       initialToken={context.initialToken}
     >
-      <html lang={appConfig.language} suppressHydrationWarning>
+      <html lang={getLocale()} suppressHydrationWarning>
         <head>
           <HeadContent />
         </head>

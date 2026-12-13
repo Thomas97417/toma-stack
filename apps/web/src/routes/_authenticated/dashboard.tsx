@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { pageMeta } from "@/lib/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, FolderKanban, Settings, Upload } from "lucide-react";
@@ -10,7 +11,7 @@ import { useTools } from "@/lib/stack";
 import { useFeatures } from "@/hooks/use-features";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => pageMeta("Dashboard", "Your personal dashboard overview."),
+  head: () => pageMeta(m.dashboard(), m.dashboard_description()),
   component: Dashboard,
 });
 
@@ -25,7 +26,7 @@ function Dashboard() {
       <section className="landscape landscape-compact rounded-3xl px-[5%] pt-8 ring-1 ring-foreground/5 ring-inset min-[55.01rem]:py-10">
         <BackendStatus />
         <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-[-0.05em] min-[55.01rem]:max-w-[55%] sm:text-5xl">
-          Welcome back
+          {m.welcome_back()}
           {firstName ? (
             <>
               ,{" "}
@@ -43,7 +44,7 @@ function Dashboard() {
             className={buttonVariants({ className: "max-sm:px-3" })}
           >
             <FolderKanban />
-            Projects
+            {m.projects()}
           </Link>
           {uploads && (
             <Link
@@ -54,9 +55,8 @@ function Dashboard() {
               })}
             >
               <Upload />{" "}
-              <span>
-                Upload<span className="hidden sm:inline"> image</span>
-              </span>
+              <span className="sm:hidden">{m.dashboard_upload()}</span>
+              <span className="hidden sm:inline">{m.upload_image()}</span>
             </Link>
           )}
           <Link
@@ -66,7 +66,7 @@ function Dashboard() {
               className: "max-sm:px-3",
             })}
           >
-            <Settings /> Settings
+            <Settings /> {m.settings()}
           </Link>
         </div>
       </section>
@@ -74,9 +74,9 @@ function Dashboard() {
         <QuickStart />
         <Card>
           <CardHeader>
-            <h2 className="text-xl font-bold">Your services</h2>
+            <h2 className="text-xl font-bold">{m.dashboard_services()}</h2>
             <p className="text-sm text-muted-foreground">
-              Open the documentation for each integration.
+              {m.dashboard_services_description()}
             </p>
           </CardHeader>
           <CardContent className="divide-y">

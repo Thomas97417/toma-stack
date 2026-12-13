@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ConvexError } from "convex/values";
 import {
   allowedTypes,
@@ -8,12 +9,12 @@ import {
 
 export function imageError(file: File, kind: "gallery" | "avatar") {
   if (!file.size || file.size > maxImageBytes) {
-    return `Choose a non-empty image up to ${maxSizeMiB} MB.`;
+    return m.upload_bad_size({ size: maxSizeMiB });
   }
   if (!allowedTypes(kind).includes(file.type)) {
     return kind === "avatar"
-      ? "Please use JPG, PNG, GIF or WebP."
-      : "Please use JPG, PNG or WebP.";
+      ? m.upload_bad_avatar_type()
+      : m.upload_bad_gallery_type();
   }
 }
 
@@ -21,17 +22,17 @@ export function uploadError(error: unknown) {
   if (error instanceof ConvexError) {
     if (error.data?.kind === "RateLimited") {
       const seconds = Math.max(1, Math.ceil(error.data.retryAfter / 1000));
-      return `Too many uploads. Try again in ${seconds} seconds.`;
+      return m.upload_rate_limit({ seconds });
     }
     if (error.data === "GalleryFull") {
-      return `Your gallery is limited to ${galleryLimit} images. Delete an image to make room.`;
+      return m.upload_full({ count: galleryLimit });
     }
     if (error.data === "InvalidImage")
-      return "This image is invalid or unsupported.";
+      return m.upload_invalid();
     if (error.data === "ImageTooLarge")
-      return `Choose an image up to ${maxSizeMiB} MB.`;
+      return m.upload_too_large({ size: maxSizeMiB });
     if (error.data === "UploadsDisabled")
-      return "Image uploads are unavailable.";
+      return m.upload_disabled();
   }
-  return "Please try again.";
+  return m.please_try_again();
 }

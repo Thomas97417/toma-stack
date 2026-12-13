@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
@@ -32,7 +33,7 @@ export function PageMessage({
             variant: action ? "outline" : "default",
           })}
         >
-          <ArrowLeft /> Back to home
+          <ArrowLeft /> {m.back_to_home()}
         </Link>
       </div>
     </div>

@@ -1,9 +1,12 @@
+import { m } from "@/paraglide/messages.js";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
+import { localizeHref } from "@/paraglide/runtime.js";
 import { appConfig } from "@/lib/app";
 
 import { AuthHeading } from "./auth-heading";
@@ -26,6 +29,7 @@ export default function SignUpForm() {
           email: value.email,
           password: value.password,
           name: value.name,
+          callbackURL: localizeHref("/"),
         },
         {
           onSuccess: () => {
@@ -34,15 +38,15 @@ export default function SignUpForm() {
             });
             toast.add({
               type: "success",
-              title: "Account created",
-              description: "Check your inbox for a verification link.",
+              title: m.auth_account_created(),
+              description: m.auth_account_created_description(),
             });
           },
           onError: (error) => {
             toast.add({
               type: "error",
-              title: "Couldn’t create your account",
-              description: error.error.message || error.error.statusText,
+              title: m.auth_create_account_error(),
+              description: authError(error.error),
             });
           },
         },
@@ -50,14 +54,14 @@ export default function SignUpForm() {
     },
     validators: {
       onSubmit: z.object({
-        name: z.string().min(2, "Name must be at least 2 characters"),
-        email: z.email("Invalid email address"),
+        name: z.string().min(2, m.auth_name_min()),
+        email: z.email(m.auth_email_invalid()),
         password: z
           .string()
-          .min(8, "Password must be at least 8 characters")
+          .min(8, m.auth_password_min())
           .regex(
             /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/,
-            "Password must contain at least one uppercase letter, one lowercase letter, one number and one special character",
+            m.auth_password_complexity(),
           ),
       }),
     },
@@ -66,11 +70,12 @@ export default function SignUpForm() {
   return (
     <>
       <AuthHeading
-        title="Create an account"
-        description={`Get started with ${appConfig.name}.`}
+        title={m.auth_create_an_account()}
+        description={m.auth_sign_up_description({ appName: appConfig.name })}
       />
       <SocialOptions />
       <form
+        noValidate
         onSubmit={(event) => {
           event.preventDefault();
           form.handleSubmit();
@@ -81,9 +86,9 @@ export default function SignUpForm() {
           {(field) => (
             <FormField
               field={field}
-              label="Name"
+              label={m.auth_name()}
               autoComplete="name"
-              placeholder="Your name"
+              placeholder={m.auth_your_name()}
             />
           )}
         </form.Field>
@@ -91,10 +96,10 @@ export default function SignUpForm() {
           {(field) => (
             <FormField
               field={field}
-              label="Email"
+              label={m.auth_email()}
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder={m.auth_email_example()}
             />
           )}
         </form.Field>
@@ -102,22 +107,24 @@ export default function SignUpForm() {
           {(field) => (
             <FormField
               field={field}
-              label="Password"
+              label={m.auth_password()}
               type="password"
               autoComplete="new-password"
-              placeholder="Create a password"
-              hint="Use at least 8 characters, including uppercase and lowercase letters, a number, and a symbol."
+              placeholder={m.auth_create_password()}
+              hint={m.auth_password_hint()}
             />
           )}
         </form.Field>
         <form.Subscribe>
-          {(state) => <SubmitButton state={state}>Create account</SubmitButton>}
+          {(state) => (
+            <SubmitButton state={state}>{m.create_account()}</SubmitButton>
+          )}
         </form.Subscribe>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
+        {m.auth_already_have_account()}{" "}
         <Link to="/sign-in" className="text-link">
-          Sign in
+          {m.sign_in()}
         </Link>
       </p>
     </>

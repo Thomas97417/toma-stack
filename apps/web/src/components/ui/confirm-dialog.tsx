@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useState, type ReactElement, type ReactNode } from "react";
 import { Loader2, TriangleAlert } from "lucide-react";
 import {
@@ -77,7 +78,7 @@ export function ConfirmDialog({
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={busy}>{m.cancel()}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={busy}

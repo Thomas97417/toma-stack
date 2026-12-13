@@ -4,11 +4,13 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Check, CodeXml } from "lucide-react";
 
 import { RouterDevtoolsContext } from "@/components/router-devtools-provider";
+import { LanguageSelect } from "@/components/language-select";
 import { themeOptions, useTheme } from "@/components/theme-provider";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { appConfig } from "@/lib/app";
+import { m } from "@/paraglide/messages.js";
 import {
   SettingsCard,
   SettingsCardContent,
@@ -38,6 +40,25 @@ function ThemePreview({ theme }: { theme: Theme }) {
 }
 
 export default function AppearanceCard() {
+  return (
+    <div className="space-y-5">
+      <SettingsCard>
+        <SettingsCardContent className="flex-row flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-semibold">{m.language()}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {m.language_description()}
+            </p>
+          </div>
+          <LanguageSelect />
+        </SettingsCardContent>
+      </SettingsCard>
+      <ThemeCard />
+    </div>
+  );
+}
+
+function ThemeCard() {
   const { theme, setTheme } = useTheme();
   const devtools = import.meta.env.DEV ? use(RouterDevtoolsContext) : null;
 
@@ -45,10 +66,10 @@ export default function AppearanceCard() {
     <SettingsCard>
       <SettingsCardContent>
         <p id="theme-hint" className="text-sm text-muted-foreground">
-          System follows your device’s light or dark setting.
+          {m.theme_hint()}
         </p>
         <RadioGroup
-          aria-label="Theme"
+          aria-label={m.theme()}
           aria-describedby="theme-hint"
           value={theme ?? appConfig.theme.default}
           onValueChange={setTheme}
@@ -63,7 +84,7 @@ export default function AppearanceCard() {
               <ThemePreview theme={value} />
               <span className="flex w-full items-center gap-2 px-3 py-3 text-sm font-semibold sm:border-t lg:px-4">
                 <Icon className="size-[18px] text-muted-foreground" />
-                {title}
+                {title()}
               </span>
               <Radio.Indicator className="absolute right-3 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card sm:top-2.5 sm:right-2.5">
                 <Check className="size-3.5" strokeWidth={2.75} />
@@ -76,7 +97,7 @@ export default function AppearanceCard() {
         <SettingsCardFooter className="py-0">
           <Label className="w-full cursor-pointer gap-3 py-4">
             <CodeXml className="size-5 text-muted-foreground" />
-            Router devtools
+            {m.router_devtools()}
             <Switch
               className="ml-auto"
               checked={devtools.enabled}

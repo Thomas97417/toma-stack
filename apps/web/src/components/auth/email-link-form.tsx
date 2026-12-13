@@ -1,9 +1,12 @@
+import { m } from "@/paraglide/messages.js";
 import { useForm } from "@tanstack/react-form";
 import { KeyRound, MailCheck, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import z from "zod";
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
+import { localeEntryHref } from "@/lib/locale-entry";
 import { AuthHeading, BackToSignIn } from "./auth-heading";
 import { FormField } from "@/components/ui/form-field";
 import { SubmitButton } from "./submit-button";
@@ -14,24 +17,24 @@ export function EmailLinkForm({ purpose }: { purpose: "verify" | "reset" }) {
   const form = useForm({
     defaultValues: { email: "" },
     validators: {
-      onSubmit: z.object({ email: z.email("Invalid email address") }),
+      onSubmit: z.object({ email: z.email(m.auth_email_invalid()) }),
     },
     onSubmit: async ({ value: { email } }) => {
       try {
         const { error } = verify
           ? await authClient.sendVerificationEmail({
               email,
-              callbackURL: "/sign-in",
+              callbackURL: localeEntryHref("/sign-in"),
             })
           : await authClient.requestPasswordReset({
               email,
-              redirectTo: "/reset-password",
+              redirectTo: localeEntryHref("/reset-password"),
             });
         if (error) {
           toast.add({
             type: "error",
-            title: "Couldn’t send the email",
-            description: error.message || "Please try again.",
+            title: m.auth_send_email_error(),
+            description: authError(error),
           });
           return;
         }
@@ -39,8 +42,8 @@ export function EmailLinkForm({ purpose }: { purpose: "verify" | "reset" }) {
       } catch {
         toast.add({
           type: "error",
-          title: "Couldn’t send the email",
-          description: "Please try again.",
+          title: m.auth_send_email_error(),
+          description: m.please_try_again(),
         });
       }
     },
@@ -52,11 +55,11 @@ export function EmailLinkForm({ purpose }: { purpose: "verify" | "reset" }) {
         <div role="status">
           <AuthHeading
             icon={MailCheck}
-            title="Check your inbox"
+            title={m.auth_check_inbox()}
             description={
               verify
-                ? "If an account exists for that email, a verification link has been sent."
-                : "If an account exists for that email, a reset link has been sent."
+                ? m.auth_verification_sent()
+                : m.auth_reset_sent()
             }
           />
         </div>
@@ -70,17 +73,18 @@ export function EmailLinkForm({ purpose }: { purpose: "verify" | "reset" }) {
       {verify ? (
         <AuthHeading
           icon={Mail}
-          title="Verify your email"
-          description="Enter your email and we’ll send you a new verification link."
+          title={m.auth_verify_email()}
+          description={m.auth_verify_email_description()}
         />
       ) : (
         <AuthHeading
           icon={KeyRound}
-          title="Forgot password?"
-          description="Enter your account email and we’ll send you a password reset link."
+          title={m.auth_forgot_password()}
+          description={m.auth_forgot_description()}
         />
       )}
       <form
+        noValidate
         onSubmit={(event) => {
           event.preventDefault();
           form.handleSubmit();
@@ -91,17 +95,17 @@ export function EmailLinkForm({ purpose }: { purpose: "verify" | "reset" }) {
           {(field) => (
             <FormField
               field={field}
-              label="Email"
+              label={m.auth_email()}
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder={m.auth_email_example()}
             />
           )}
         </form.Field>
         <form.Subscribe>
           {(state) => (
             <SubmitButton state={state}>
-              {verify ? "Send verification email" : "Send reset link"}
+              {verify ? m.auth_send_verification() : m.auth_send_reset_link()}
             </SubmitButton>
           )}
         </form.Subscribe>

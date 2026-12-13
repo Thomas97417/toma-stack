@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ArrowUpRight } from "lucide-react";
 import { foundations, useTools } from "@/lib/stack";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,7 @@ export function TechStack() {
           id="stack-title"
           className="text-[1.75rem] font-bold leading-tight tracking-[-0.05em] md:text-[2.125rem]"
         >
-          Inside the stack
+          {m.inside_stack()}
         </h2>
         <ul className="grid grid-cols-2 gap-x-4 gap-y-2 min-[380px]:flex min-[380px]:flex-wrap sm:gap-x-6">
           {foundations.map(({ name, icon }) => (

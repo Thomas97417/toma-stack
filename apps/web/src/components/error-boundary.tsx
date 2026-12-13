@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { PageMessage } from "./page-message";
@@ -7,9 +8,9 @@ export default function ErrorBoundary({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <PageMessage
-      label="Oops"
-      title="Something went wrong"
-      description="We couldn’t load this page. Please try again."
+      label={m.error_oops()}
+      title={m.error_title()}
+      description={m.error_description()}
       action={
         <Button
           onClick={() => {
@@ -17,7 +18,7 @@ export default function ErrorBoundary({ error, reset }: ErrorComponentProps) {
             void router.invalidate();
           }}
         >
-          <RefreshCw /> Try again
+          <RefreshCw /> {m.try_again()}
         </Button>
       }
     >

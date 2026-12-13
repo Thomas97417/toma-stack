@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { appConfig } from "@my-better-t-app/config/app";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -6,7 +7,13 @@ import { defineConfig } from "vite";
 import { brandAssets } from "./plugins/brand-assets.ts";
 
 export default defineConfig({
-  plugins: [brandAssets(), tailwindcss(), tanstackStart(), viteReact()],
+  plugins: [
+    paraglideVitePlugin({ project: "./project.inlang" }),
+    brandAssets(),
+    tailwindcss(),
+    tanstackStart(),
+    viteReact(),
+  ],
   resolve: { tsconfigPaths: true },
   server: {
     port: appConfig.devPort,

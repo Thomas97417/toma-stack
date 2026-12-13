@@ -1,13 +1,12 @@
+import { m } from "@/paraglide/messages.js";
 import { useFeatures } from "@/hooks/use-features";
-import { analytics, appConfig } from "./app";
-
-const providerList = new Intl.ListFormat(appConfig.language, {
-  type: "disjunction",
-});
+import { getLocale } from "@/paraglide/runtime.js";
+import { analytics } from "./app";
 
 export function useTools() {
+  const providerList = new Intl.ListFormat(getLocale(), { type: "disjunction" });
   const { googleAuth, githubAuth, uploads } = useFeatures();
-  const providers = ["email and password"];
+  const providers: string[] = [m.stack_email_and_password()];
   if (googleAuth) providers.push("Google");
   if (githubAuth) providers.push("GitHub");
 
@@ -16,47 +15,49 @@ export function useTools() {
       name: "TanStack Start",
       icon: "tanstack",
       description:
-        "File-based routing, server rendering, and type-safe data loading for React.",
+        m.stack_tanstack(),
       url: "https://tanstack.com/start",
     },
     {
       name: "Convex",
-      service: "Database",
+      service: m.stack_database(),
       icon: "convex",
       description:
-        "A reactive database that keeps your app in sync as your data changes.",
+        m.stack_convex(),
       url: "https://docs.convex.dev",
     },
     {
       name: "Better Auth",
-      service: "Authentication",
+      service: m.stack_authentication(),
       icon: "better-auth_light",
-      description: `Sign in with ${providerList.format(providers)}.`,
+      description: m.stack_better_auth({
+        providers: providerList.format(providers),
+      }),
       url: "https://www.better-auth.com/docs",
     },
     {
       name: "Cloudflare R2",
       enabled: uploads,
-      service: "Storage",
+      service: m.stack_storage(),
       icon: "cloudflare",
       description:
-        "S3-compatible storage for images, avatars, and other files.",
+        m.stack_r2(),
       url: "https://developers.cloudflare.com/r2/",
     },
     {
       name: "PostHog",
       enabled: !!analytics,
-      service: "Analytics",
+      service: m.stack_analytics(),
       icon: "posthog",
       description:
-        "Understand how people use your app with analytics and session replay.",
+        m.stack_posthog(),
       url: "https://posthog.com/docs",
     },
     {
       name: "Tailwind + shadcn/ui",
       icon: "tailwindcss",
       description:
-        "Style accessible components with utility classes and shared theme colors.",
+        m.stack_tailwind(),
       url: "https://tailwindcss.com/docs",
     },
   ].filter((tool) => tool.enabled !== false);

@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { KeyRound, Link2Off } from "lucide-react";
@@ -5,6 +6,7 @@ import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
 import { buttonVariants } from "@/components/ui/button";
 
 import { AuthHeading, BackToSignIn } from "./auth-heading";
@@ -29,14 +31,14 @@ export default function ResetPasswordForm() {
       if (error) {
         toast.add({
           type: "error",
-          title: "Couldn’t reset your password",
-          description: error.message,
+          title: m.auth_reset_error(),
+          description: authError(error),
         });
       } else {
         toast.add({
           type: "success",
-          title: "Password reset",
-          description: "Sign in with your new password.",
+          title: m.auth_reset_success(),
+          description: m.auth_reset_success_description(),
         });
         navigate({ to: "/sign-in" });
       }
@@ -46,11 +48,11 @@ export default function ResetPasswordForm() {
         .object({
           newPassword: z
             .string()
-            .min(8, "Password must be at least 8 characters."),
+            .min(8, m.auth_password_min()),
           confirmPassword: z.string(),
         })
         .refine((data) => data.newPassword === data.confirmPassword, {
-          message: "Passwords do not match.",
+          message: m.auth_password_mismatch(),
           path: ["confirmPassword"],
         }),
     },
@@ -61,11 +63,11 @@ export default function ResetPasswordForm() {
       <>
         <AuthHeading
           icon={Link2Off}
-          title="Invalid link"
-          description="This password reset link is invalid or has expired."
+          title={m.auth_link_invalid()}
+          description={m.auth_link_expired()}
         />
         <Link to="/forgot-password" className={buttonVariants()}>
-          Request a new link
+          {m.auth_request_new_link()}
         </Link>
       </>
     );
@@ -75,10 +77,11 @@ export default function ResetPasswordForm() {
     <>
       <AuthHeading
         icon={KeyRound}
-        title="Reset password"
-        description="Choose a new password with at least 8 characters."
+        title={m.auth_reset_password()}
+        description={m.auth_reset_description()}
       />
       <form
+        noValidate
         onSubmit={(event) => {
           event.preventDefault();
           form.handleSubmit();
@@ -89,10 +92,10 @@ export default function ResetPasswordForm() {
           {(field) => (
             <FormField
               field={field}
-              label="New password"
+              label={m.auth_new_password()}
               type="password"
               autoComplete="new-password"
-              placeholder="New password"
+              placeholder={m.auth_new_password()}
             />
           )}
         </form.Field>
@@ -100,15 +103,17 @@ export default function ResetPasswordForm() {
           {(field) => (
             <FormField
               field={field}
-              label="Confirm new password"
+              label={m.auth_confirm_password()}
               type="password"
               autoComplete="new-password"
-              placeholder="Repeat your password"
+              placeholder={m.auth_repeat_password()}
             />
           )}
         </form.Field>
         <form.Subscribe>
-          {(state) => <SubmitButton state={state}>Reset password</SubmitButton>}
+          {(state) => (
+            <SubmitButton state={state}>{m.auth_reset_password()}</SubmitButton>
+          )}
         </form.Subscribe>
       </form>
       <BackToSignIn />

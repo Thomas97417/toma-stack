@@ -1,6 +1,8 @@
+import { m } from "@/paraglide/messages.js";
 import { useNavigate } from "@tanstack/react-router";
 
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -17,7 +19,7 @@ export default function DeleteAccountCard() {
 
   const handleDelete = async () => {
     const { error } = await authClient.deleteUser();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(authError(error));
     await navigate({ to: "/", replace: true });
   };
 
@@ -25,25 +27,25 @@ export default function DeleteAccountCard() {
     <SettingsCard className="border-destructive/30">
       <SettingsCardContent>
         <SettingsCardHeader
-          title="Delete account"
-          description="Permanently close your account. This action cannot be undone."
+          title={m.account_delete()}
+          description={m.account_delete_description()}
         />
       </SettingsCardContent>
       <SettingsCardFooter className="bg-destructive/5 border-destructive/20">
         <p className="text-sm text-muted-foreground">
-          You will lose access to this account.
+          {m.account_delete_hint()}
         </p>
         <ConfirmDialog
-          title="Delete your account?"
-          confirmLabel="Delete account"
-          description="Your projects, notifications, profile picture and private gallery will be permanently deleted."
+          title={m.account_delete_title()}
+          confirmLabel={m.account_delete()}
+          description={m.account_delete_details()}
           errorMessage={(error) =>
             (error instanceof Error && error.message) ||
-            "Could not delete your account."
+            m.account_delete_error()
           }
           trigger={
             <Button size="sm" variant="destructive">
-              Delete account
+              {m.account_delete()}
             </Button>
           }
           onConfirm={handleDelete}

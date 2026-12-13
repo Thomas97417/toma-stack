@@ -3,6 +3,12 @@ import { join } from "node:path";
 import sharp from "sharp";
 import type { Plugin } from "vite";
 import { appConfig } from "@my-better-t-app/config/app";
+import en from "../messages/en.json" with { type: "json" };
+import fr from "../messages/fr.json" with { type: "json" };
+import { homePaths } from "../project.inlang/paraglide.config.ts";
+import languageSettings from "../project.inlang/settings.json" with { type: "json" };
+
+const catalogs = [["en", en], ["fr", fr]] as const;
 
 function escapeText(text: string) {
   return text
@@ -11,12 +17,14 @@ function escapeText(text: string) {
     .replaceAll(">", "&gt;");
 }
 
-async function shareImage(publicDir: string, logo: string, output: string) {
+async function shareImage(
+  publicDir: string,
+  logo: string,
+  tagline: string,
+  output: string,
+) {
   const titleSize = Math.min(87, 1180 / Math.max(1, appConfig.name.length));
-  const subtitleSize = Math.min(
-    36,
-    1100 / Math.max(1, appConfig.tagline.length),
-  );
+  const subtitleSize = Math.min(36, 1100 / Math.max(1, tagline.length));
   const text =
     Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="sky">
@@ -26,7 +34,7 @@ async function shareImage(publicDir: string, logo: string, output: string) {
     <rect width="1200" height="630" fill="url(#sky)"/>
     <g fill="#174b40" font-family="sans-serif">
       <text x="74" y="338" font-size="${titleSize}" font-weight="bold">${escapeText(appConfig.name)}</text>
-      <text x="78" y="404" font-size="${subtitleSize}">${escapeText(appConfig.tagline)}</text>
+    <text x="78" y="404" font-size="${subtitleSize}">${escapeText(tagline)}</text>
     </g>
   </svg>`);
   const mark = await sharp(logo, { density: 300 })
@@ -37,7 +45,7 @@ async function shareImage(publicDir: string, logo: string, output: string) {
     .resize(1200, 630, { position: "right" })
     .composite([{ input: text }, { input: mark, top: 140, left: 76 }])
     .png()
-    .toFile(join(output, "share.png"));
+    .toFile(output);
 }
 
 // Generate the icons and social preview before Vite copies the public directory.
@@ -74,27 +82,36 @@ export function brandAssets(): Plugin {
           .jpeg({ quality: 84 })
           .toFile(join(output, `email-${scene}.jpg`));
       }
-      await shareImage(publicDir, logo, output);
-      await writeFile(
-        join(output, "site.webmanifest"),
-        JSON.stringify({
-          name: appConfig.name,
-          short_name: appConfig.name,
-          description: appConfig.description,
-          lang: appConfig.language,
-          start_url: "/",
-          display: "standalone",
-          background_color: "#faf9f5",
-          theme_color: "#174b40",
-          icons: sizes
-            .filter((size) => size >= 192)
-            .map((size) => ({
-              src: `/generated/icon-${size}.png`,
-              sizes: `${size}x${size}`,
-              type: "image/png",
-            })),
-        }),
-      );
+      for (const [locale, catalog] of catalogs) {
+        const suffix = locale === languageSettings.baseLocale ? "" : `-${locale}`;
+        await shareImage(
+          publicDir,
+          logo,
+          catalog.home_tagline,
+          join(output, `share${suffix}.png`),
+        );
+        await writeFile(
+          join(output, `site${suffix}.webmanifest`),
+          JSON.stringify({
+            id: "/",
+            name: appConfig.name,
+            short_name: appConfig.name,
+            description: catalog.home_description,
+            lang: locale,
+            start_url: homePaths[locale],
+            display: "standalone",
+            background_color: "#faf9f5",
+            theme_color: "#174b40",
+            icons: sizes
+              .filter((size) => size >= 192)
+              .map((size) => ({
+                src: `/generated/icon-${size}.png`,
+                sizes: `${size}x${size}`,
+                type: "image/png",
+              })),
+          }),
+        );
+      }
     },
   };
 }

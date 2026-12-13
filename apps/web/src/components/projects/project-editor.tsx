@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
@@ -8,6 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ProjectFormFields } from "./project-form-fields";
 import { projectError, type Project } from "./project";
+
+const validationMessages = new Map<PropertyKey | undefined, () => string>([
+  ["name", m.project_invalid_name],
+  ["description", m.project_invalid_description],
+  ["status", m.project_invalid_status],
+  ["dueDate", m.project_invalid_date],
+]);
 
 export function ProjectEditor({
   project,
@@ -31,9 +39,8 @@ export function ProjectEditor({
       Object.fromEntries(new FormData(event.currentTarget)),
     );
     if (!result.success) {
-      setError(
-        result.error.issues[0]?.message ?? "Check your project details.",
-      );
+      const field = result.error.issues[0]?.path[0];
+      setError(validationMessages.get(field)?.() ?? m.project_invalid());
       return;
     }
     setBusy(true);
@@ -51,7 +58,7 @@ export function ProjectEditor({
       }
       toast.add({
         type: "success",
-        title: project ? "Project updated" : "Project created",
+        title: project ? m.project_updated() : m.project_created(),
         description: result.data.name,
       });
       close();
@@ -72,10 +79,10 @@ export function ProjectEditor({
         <div className="flex items-start justify-between gap-3 px-6 pt-6">
           <div>
             <Dialog.Title className="text-2xl font-bold">
-              {project ? "Edit project" : "New project"}
+              {project ? m.project_edit() : m.project_new()}
             </Dialog.Title>
             <Dialog.Description className="mt-1 text-sm text-muted-foreground">
-              Only you can see this project.
+              {m.project_private()}
             </Dialog.Description>
           </div>
           <Dialog.Close
@@ -83,7 +90,7 @@ export function ProjectEditor({
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label="Close"
+                aria-label={m.close()}
                 disabled={busy}
               />
             }
@@ -107,11 +114,11 @@ export function ProjectEditor({
               onClick={close}
               disabled={busy}
             >
-              Cancel
+              {m.cancel()}
             </Button>
             <Button type="submit" disabled={busy}>
               {busy && <Loader2 className="animate-spin" />}
-              {project ? "Save changes" : "Create project"}
+              {project ? m.project_save() : m.project_create()}
             </Button>
           </div>
         </form>
