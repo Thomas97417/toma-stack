@@ -12,37 +12,31 @@ Suivez les cinq étapes pour lancer l’application sur votre ordinateur et cré
 
 ### Avant de commencer
 
-- Installez [Git](https://git-scm.com/downloads), [Bun 1.4.5](https://bun.com/docs/installation) et [Node.js 22.22.2 ou une version LTS plus récente](https://nodejs.org/fr/download).
+- Installez Node.js 22.22.2 ou une version LTS plus récente avec npm, ainsi que Bun 1.4.5. [Télécharger Node.js](https://nodejs.org/fr/download) · [Installer Bun](https://bun.com/docs/installation)
+- Assurez-vous que la commande `tar` est disponible. Le générateur l’utilise pour extraire le starter.
 - Prévoyez un compte [Convex](https://dashboard.convex.dev/) pour la base de données et un compte [Resend](https://resend.com/signup) pour les emails de vérification. Vous pouvez créer votre compte Convex pendant la configuration.
 - Ouvrez un terminal, par exemple **Terminal → Nouveau terminal** dans VS Code. Entrez les commandes une par une et appuyez sur **Entrée** pour chacune.
 
-Vérifiez que les trois outils répondent. Si une commande est introuvable après l’installation, fermez puis rouvrez le terminal.
+Vérifiez que les quatre commandes répondent. Si une commande est introuvable après l’installation, fermez puis rouvrez le terminal.
 
 ```bash
-git --version
-bun --version
 node --version
+npm --version
+bun --version
+tar --version
 ```
 
-### 1. Récupérer le code
+### 1. Créer un projet
 
-```bash
-git clone https://github.com/Thomas97417/toma-stack.git
-cd toma-stack
-bun install
-```
-
-Si vous avez déjà récupéré le dépôt, ouvrez son dossier dans votre terminal et commencez par `bun install`.
-
-#### Générer un nouveau projet avec Bun
-
-Après publication de `create-toma-stack` sur npm, vous pouvez créer un projet dans un nouveau dossier avec les commandes ci-dessous. Le générateur utilise `tar` pour extraire le modèle. Vérifiez que cette commande est installée.
+Depuis le dossier parent de votre futur projet, lancez le générateur en remplaçant `mon-projet` par un nom de dossier disponible. [create-toma-stack sur npm](https://www.npmjs.com/package/create-toma-stack)
 
 ```bash
 bun create toma-stack@latest mon-projet
 cd mon-projet
 bun install
 ```
+
+Si npm vous demande de confirmer l’installation du générateur, entrez **y**.
 
 Pour la suite, lancez les commandes depuis la *racine du projet*, le dossier qui contient `package.json`, `apps/` et `packages/`.
 
