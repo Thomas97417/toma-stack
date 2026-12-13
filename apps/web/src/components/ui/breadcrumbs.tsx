@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 
@@ -7,7 +8,7 @@ export function Breadcrumbs({
   items: { title: string; to?: LinkProps["to"] }[];
 }) {
   return (
-    <nav aria-label="Breadcrumb" className="min-w-0 text-sm">
+    <nav aria-label={m.breadcrumb()} className="min-w-0 text-sm">
       <ol className="flex items-center gap-2">
         {items.map(({ title, to }, i) => {
           const last = i === items.length - 1;

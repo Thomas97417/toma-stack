@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { Ref } from "react";
 import { statuses } from "@my-better-t-app/backend/convex/lib/projectFields";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -19,7 +20,7 @@ export function ProjectFormFields({
     <>
       {" "}
       <div className="grid gap-2">
-        <Label htmlFor="project-name">Project name</Label>
+        <Label htmlFor="project-name">{m.project_name()}</Label>
         <Input
           id="project-name"
           ref={nameRef}
@@ -27,27 +28,27 @@ export function ProjectFormFields({
           required
           maxLength={80}
           defaultValue={project?.name}
-          placeholder="e.g. Studio website"
+          placeholder={m.project_name_example()}
           autoComplete="off"
         />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="project-description">
-          Description{" "}
-          <span className="font-normal text-muted-foreground">(optional)</span>
+          {m.project_desc()}{" "}
+          <span className="font-normal text-muted-foreground">{m.optional()}</span>
         </Label>
         <textarea
           name="description"
           id="project-description"
           className={fieldClass + " min-h-24 py-3"}
           defaultValue={project?.description}
-          placeholder="What are you working on?"
+          placeholder={m.project_desc_placeholder()}
           maxLength={500}
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="project-status">Status</Label>
+          <Label htmlFor="project-status">{m.project_status()}</Label>
           <select
             id="project-status"
             name="status"
@@ -56,16 +57,16 @@ export function ProjectFormFields({
           >
             {statuses.map((status) => (
               <option key={status} value={status}>
-                {statusInfo[status].label}
+                {statusInfo[status].label()}
               </option>
             ))}
           </select>
         </div>
         <div className="grid min-w-0 gap-2">
           <Label htmlFor="project-due">
-            Due date{" "}
+            {m.project_due()}{" "}
             <span className="font-normal text-muted-foreground">
-              (optional)
+              {m.optional()}
             </span>
           </Label>
           <DatePicker

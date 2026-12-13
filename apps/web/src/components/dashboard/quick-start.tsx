@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { ArrowUpRight, BookOpen, Copy, SquareTerminal } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ export function QuickStart() {
       toast.add({
         id: "copy-dashboard-path",
         type: "success",
-        title: "File path copied",
+        title: m.copied_path(),
         description: null,
         timeout: 2500,
       });
@@ -21,8 +22,8 @@ export function QuickStart() {
       toast.add({
         id: "copy-dashboard-path",
         type: "error",
-        title: "Couldn’t copy the path",
-        description: "Select the file path to copy it manually.",
+        title: m.copy_path_error(),
+        description: m.copy_path_hint(),
         timeout: 6000,
       });
     }
@@ -34,10 +35,9 @@ export function QuickStart() {
         <span className="mb-3 grid size-11 place-items-center rounded-lg bg-secondary text-secondary-foreground">
           <SquareTerminal className="size-5" />
         </span>
-        <h2 className="text-xl font-bold">Quick start</h2>
+        <h2 className="text-xl font-bold">{m.quick_start()}</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Make this dashboard your own. Edit the route below to see your changes
-          here.
+          {m.quick_start_description()}
         </p>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col items-start justify-between gap-5">
@@ -47,7 +47,7 @@ export function QuickStart() {
           </code>
           <Button
             onClick={copyPath}
-            aria-label="Copy file path"
+            aria-label={m.copy_path()}
             variant="ghost"
             size="icon-sm"
             className="ml-auto"
@@ -62,7 +62,7 @@ export function QuickStart() {
             rel="noreferrer"
             className="text-link inline-flex items-center gap-2 text-sm"
           >
-            <BookOpen className="size-4" /> Read the setup guide{" "}
+            <BookOpen className="size-4" /> {m.read_setup_guide()}
             <ArrowUpRight className="size-4" />
           </a>
         )}

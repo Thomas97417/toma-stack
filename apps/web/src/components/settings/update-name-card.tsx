@@ -1,8 +1,10 @@
+import { m } from "@/paraglide/messages.js";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { authError } from "@/lib/auth-errors";
 import { ProfileField } from "./profile-field";
 
 export default function UpdateNameCard({ name }: { name: string }) {
@@ -13,13 +15,13 @@ export default function UpdateNameCard({ name }: { name: string }) {
         { name: value.name },
         {
           onSuccess: () => {
-            toast.add({ type: "success", title: "Display name updated" });
+            toast.add({ type: "success", title: m.profile_name_updated() });
           },
           onError: (error) => {
             toast.add({
               type: "error",
-              title: "Couldn’t update your name",
-              description: error.error.message,
+              title: m.profile_name_error(),
+              description: authError(error.error),
             });
           },
         },
@@ -27,13 +29,14 @@ export default function UpdateNameCard({ name }: { name: string }) {
     },
     validators: {
       onSubmit: z.object({
-        name: z.string().min(2, "Name must be at least 2 characters."),
+        name: z.string().min(2, m.auth_name_min()),
       }),
     },
   });
 
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         form.handleSubmit();
@@ -47,9 +50,9 @@ export default function UpdateNameCard({ name }: { name: string }) {
             {([saving, canSubmit]) => (
               <ProfileField
                 field={field}
-                label="Display name"
+                label={m.profile_name()}
                 type="name"
-                description="This is the name shown on your profile."
+                description={m.profile_name_hint()}
                 saving={saving}
                 canSave={canSubmit && field.state.value !== name}
               />

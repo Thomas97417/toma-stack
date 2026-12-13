@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { pageMeta } from "@/lib/app";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import {
@@ -10,7 +11,7 @@ import { ImageGallery } from "@/components/upload/image-gallery";
 import { ImageUploader } from "@/components/upload/image-uploader";
 
 export const Route = createFileRoute("/_authenticated/upload")({
-  head: () => pageMeta("Upload", "Upload and browse your private images."),
+  head: () => pageMeta(m.upload(), m.upload_description()),
   component: UploadPage,
 });
 
@@ -22,11 +23,10 @@ function UploadPage() {
   return (
     <div className="mx-auto max-w-[62rem] pb-14">
       <h1 className="text-4xl font-bold tracking-[-0.05em] md:text-[2.625rem]">
-        Image library
+        {m.images_library()}
       </h1>
       <p className="mt-2 text-muted-foreground">
-        Your private gallery holds up to {galleryLimit} images, {maxSizeMiB} MB
-        each.
+        {m.upload_capacity({ count: galleryLimit, size: maxSizeMiB })}
       </p>
       <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <ImageUploader />

@@ -1,4 +1,5 @@
 import { authClient } from "@/lib/auth-client";
+import { localizeHref } from "@/paraglide/runtime.js";
 import { Button } from "../ui/button";
 import { GitHubIcon } from "../github-icon";
 
@@ -30,7 +31,12 @@ export function GitHubLoginButton() {
     <Button
       type="button"
       variant="outline"
-      onClick={() => authClient.signIn.social({ provider: "github" })}
+      onClick={() =>
+        authClient.signIn.social({
+          provider: "github",
+          callbackURL: localizeHref("/"),
+        })
+      }
     >
       <GitHubIcon className="size-[18px]" />
       GitHub
@@ -43,7 +49,12 @@ export function GoogleLoginButton() {
     <Button
       type="button"
       variant="outline"
-      onClick={() => authClient.signIn.social({ provider: "google" })}
+      onClick={() =>
+        authClient.signIn.social({
+          provider: "google",
+          callbackURL: localizeHref("/"),
+        })
+      }
     >
       <GoogleIcon className="size-[18px]" />
       Google

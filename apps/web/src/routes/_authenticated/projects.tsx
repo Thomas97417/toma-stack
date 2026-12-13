@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, RefreshCw, Search } from "lucide-react";
@@ -16,16 +17,16 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/projects")({
   head: () =>
-    pageMeta("Projects", "Manage your private projects and deadlines."),
+    pageMeta(m.projects(), m.projects_description()),
   component: Projects,
   errorComponent: ({ reset }) => (
     <EmptyState
-      title="Couldn’t load your projects"
-      description="Check your connection and try again."
+      title={m.projects_error()}
+      description={m.projects_connection_error()}
     >
       <Button onClick={reset}>
         <RefreshCw />
-        Try again
+        {m.try_again()}
       </Button>
     </EmptyState>
   ),
@@ -57,25 +58,25 @@ function Projects() {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-4xl font-bold tracking-[-0.05em] md:text-[2.625rem]">
-            Projects
+            {m.projects()}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Track your work, from the first idea to launch.
+            {m.projects_intro()}
           </p>
         </div>
         <Button onClick={() => setEditor({})}>
           <Plus />
-          New project
+          {m.project_new()}
         </Button>
       </div>
       <section
         className="overflow-hidden rounded-2xl border bg-card shadow-surface"
-        aria-label="Project library"
+        aria-label={m.projects_library()}
       >
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 md:p-5">
           <div
             role="group"
-            aria-label="Filter by status"
+            aria-label={m.project_filter()}
             className="flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1"
           >
             {[undefined, ...statuses].map((value) => (
@@ -94,7 +95,7 @@ function Projects() {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {value ? statusInfo[value].label : "All"}
+                {value ? statusInfo[value].label() : m.all()}
               </button>
             ))}
           </div>
@@ -105,11 +106,11 @@ function Projects() {
             />
             <Input
               type="search"
-              aria-label="Search projects"
+              aria-label={m.project_search()}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               maxLength={100}
-              placeholder="Search projects…"
+              placeholder={m.project_search_placeholder()}
               className="h-10 rounded-full pl-10"
             />
           </div>

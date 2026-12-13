@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { siteOrigin } from "@/lib/seo";
+import { locales, localizeUrl } from "@/paraglide/runtime.js";
 
 // Only static pages at the root and inside the public layout are discoverable.
 const paths = new Set(
@@ -21,9 +22,15 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: () => {
         const origin = siteOrigin();
-        const entries = Array.from(paths, (path) => {
-          const url = new URL(path, origin).href.replaceAll("&", "&amp;");
-          return `  <url><loc>${url}</loc></url>`;
+        const urls = new Set(
+          Array.from(paths).flatMap((path) =>
+            locales.map(
+              (locale) => localizeUrl(new URL(path, origin), { locale }).href,
+            ),
+          ),
+        );
+        const entries = Array.from(urls, (url) => {
+          return `  <url><loc>${url.replaceAll("&", "&amp;")}</loc></url>`;
         });
         return new Response(
           [

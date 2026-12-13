@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import type { ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -19,7 +20,7 @@ export function Workspace({ children }: { children: ReactNode }) {
         href="#workspace-main"
         className="sr-only z-50 bg-card focus:not-sr-only focus:absolute focus:p-3"
       >
-        Skip to content
+        {m.skip_to_content()}
       </a>
       <aside className="sticky top-0 hidden h-dvh border-r lg:block">
         <Sidebar />
@@ -30,8 +31,8 @@ export function Workspace({ children }: { children: ReactNode }) {
             <MobileSidebar />
             <Breadcrumbs
               items={[
-                { title: "Workspace", to: "/dashboard" },
-                { title: page?.title ?? "Dashboard" },
+                { title: m.workspace(), to: "/dashboard" },
+                { title: page?.title ?? m.dashboard() },
               ]}
             />
           </div>

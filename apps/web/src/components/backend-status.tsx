@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { convexQuery } from "@convex-dev/react-query";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { useQuery } from "@tanstack/react-query";
@@ -21,10 +22,10 @@ export function BackendStatus() {
         }
       />
       {isLoading
-        ? "Connecting…"
+        ? m.backend_connecting()
         : healthy
-          ? "Backend connected"
-          : "Connection error"}
+          ? m.backend_connected()
+          : m.backend_error()}
     </span>
   );
 }

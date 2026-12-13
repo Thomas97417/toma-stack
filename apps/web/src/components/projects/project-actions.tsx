@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useMutation } from "convex/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { Pencil, Trash2 } from "lucide-react";
@@ -19,21 +20,21 @@ export function ProjectActions({
       <Button
         size="icon-sm"
         variant="ghost"
-        aria-label={`Edit ${row.name}`}
+        aria-label={m.project_edit_named({ name: row.name })}
         onClick={() => edit(row)}
       >
         <Pencil />
       </Button>
       <ConfirmDialog
-        title={`Delete “${row.name}”?`}
-        description="This project will be permanently deleted."
-        confirmLabel="Delete project"
+        title={m.project_delete_title({ name: row.name })}
+        description={m.project_delete_description()}
+        confirmLabel={m.project_delete()}
         trigger={
           <Button
             size="icon-sm"
             variant="ghost"
             className="text-muted-foreground hover:text-destructive"
-            aria-label={`Delete ${row.name}`}
+            aria-label={m.project_delete_named({ name: row.name })}
           >
             <Trash2 />
           </Button>
@@ -43,7 +44,7 @@ export function ProjectActions({
           await remove({ id: row._id, updatedAt: row.updatedAt });
           toast.add({
             type: "success",
-            title: "Project deleted",
+            title: m.project_deleted(),
             description: row.name,
           });
         }}

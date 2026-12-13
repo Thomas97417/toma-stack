@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { pageMeta } from "@/lib/app";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -20,10 +21,10 @@ import UpdateNameCard from "@/components/settings/update-name-card";
 import { Card } from "@/components/ui/card";
 
 const sections = [
-  { title: "Profile", section: undefined, icon: UserRound },
-  { title: "Security", section: "security", icon: ShieldCheck },
-  { title: "Sessions", section: "sessions", icon: MonitorSmartphone },
-  { title: "Appearance", section: "appearance", icon: Monitor },
+  { title: m.settings_profile, section: undefined, icon: UserRound },
+  { title: m.settings_security, section: "security", icon: ShieldCheck },
+  { title: m.settings_sessions, section: "sessions", icon: MonitorSmartphone },
+  { title: m.settings_appearance, section: "appearance", icon: Monitor },
 ] as const;
 
 type SettingsSearch = { section?: (typeof sections)[number]["section"] };
@@ -31,8 +32,8 @@ type SettingsSearch = { section?: (typeof sections)[number]["section"] };
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () =>
     pageMeta(
-      "Settings",
-      "Manage your profile, security, sessions, and appearance.",
+      m.settings(),
+      m.settings_description(),
     ),
   validateSearch: (search): SettingsSearch => ({
     section: sections.find((item) => item.section === search.section)?.section,
@@ -78,12 +79,12 @@ function Settings() {
           aria-hidden="true"
         />
         <nav
-          aria-label="Settings"
+          aria-label={m.settings()}
           className="grid grid-cols-2 gap-1 p-1.5 sm:grid-cols-4 xl:grid-cols-1 md:p-2"
         >
           {sections.map(({ title, section: target, icon: Icon }) => (
             <Link
-              key={title}
+              key={target ?? "profile"}
               to="/settings"
               search={target ? { section: target } : {}}
               aria-current={section === target ? "page" : undefined}
@@ -91,7 +92,7 @@ function Settings() {
               className="flex items-center gap-2 rounded-lg px-3 py-3 text-[0.8125rem] font-semibold text-muted-foreground transition-colors hover:bg-muted aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground sm:justify-center sm:text-sm xl:justify-start md:gap-3"
             >
               <Icon className="size-[18px] shrink-0" />
-              {title}
+              {title()}
               <ChevronRight className="ml-auto hidden size-4 xl:block" />
             </Link>
           ))}
@@ -99,12 +100,12 @@ function Settings() {
       </aside>
       <section>
         <h1 className="text-4xl font-bold tracking-[-0.05em] md:text-[2.625rem]">
-          {isAppearance ? "Appearance" : "Account settings"}
+          {isAppearance ? m.settings_appearance() : m.settings_account()}
         </h1>
         <p className="mt-2 mb-6 text-muted-foreground">
           {isAppearance
-            ? "Choose a theme for this device."
-            : "Manage your profile, security, and signed-in devices."}
+            ? m.settings_appearance_description()
+            : m.settings_account_description()}
         </p>
         <SettingsContent section={section} />
       </section>

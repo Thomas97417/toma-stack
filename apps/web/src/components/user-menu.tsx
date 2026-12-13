@@ -11,6 +11,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
+import { m } from "@/paraglide/messages.js";
+import { LocaleEntryLink } from "./locale-entry-link";
 import { useWorkspacePages } from "./workspace/navigation";
 
 import { Button } from "./ui/button";
@@ -28,7 +30,7 @@ export default function UserMenu({
       <DropdownMenuTrigger
         render={
           <Button
-            aria-label={user.name + " account menu"}
+            aria-label={m.account_menu({ name: user.name })}
             variant="outline"
             className="px-1 sm:pr-4"
           />
@@ -59,7 +61,7 @@ export default function UserMenu({
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {pages.map(({ to, title, Icon }) => (
-            <DropdownMenuItem key={to} onClick={() => navigate({ to })}>
+            <DropdownMenuItem key={to} render={<LocaleEntryLink to={to} />}>
               <Icon /> {title}
             </DropdownMenuItem>
           ))}
@@ -76,7 +78,7 @@ export default function UserMenu({
           }}
         >
           <LogOut className="size-4" />
-          Sign Out
+          {m.sign_out()}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

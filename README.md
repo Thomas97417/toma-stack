@@ -10,8 +10,8 @@ Modifier [`packages/config/app.config.ts`](packages/config/app.config.ts) pour a
 
 | Réglage | Utilisation |
 | --- | --- |
-| `name`, `tagline`, `description`, `headline` | Nom de l’application, titres des pages, accueil et objets des emails |
-| `language`, `logo` | Langue du document HTML et chemin du logo utilisé aussi comme favicon. La langue ne traduit pas les textes. |
+| `name`, `logo` | Nom de l’application et chemin du logo utilisé aussi comme favicon |
+| `language` | Attribut de langue du document HTML des emails de compte |
 | `repositoryUrl` | Adresse du dépôt GitHub. Utiliser `""` pour masquer les liens vers le dépôt et son guide. |
 | `theme` | Thème initial (`system`, `light` ou `dark`) et clé de stockage de la préférence sur l’appareil |
 | `devPort` | Port de Vite. Ajuster aussi `SITE_URL` sur Convex en cas de changement. |
@@ -21,6 +21,14 @@ Modifier [`packages/config/app.config.ts`](packages/config/app.config.ts) pour a
 Par défaut, chaque intégration facultative est activée si ses variables sont renseignées. Convex indique au frontend la disponibilité de Google, GitHub et R2 sous forme de trois booléens. Les identifiants restent sur le déploiement. PostHog utilise uniquement les deux variables publiques du frontend.
 
 Les règles de validation des variables sont regroupées dans [web.ts](packages/env/src/web.ts) et [backend.ts](packages/env/src/backend.ts). Le [module de configuration Convex](packages/backend/convex/env.ts) applique les règles du backend à la demande.
+
+### Langue de l’interface
+
+Les textes et métadonnées du frontend se modifient dans les catalogues [anglais](apps/web/messages/en.json) et [français](apps/web/messages/fr.json). Ajouter la même clé dans les deux fichiers, puis appeler la fonction correspondante importée depuis `@/paraglide/messages.js`. Vite génère les fonctions typées de Paraglide au démarrage et pendant la compilation.
+
+L’accueil anglais est accessible sur `/` et le français sur `/fr`. Le sélecteur se trouve dans l’en-tête public et dans **Paramètres → Apparence**. La connexion et l’espace connecté utilisent le cookie `toma_locale`, puis la langue du navigateur, puis l’anglais. Depuis l’accueil, les liens d’entrée enregistrent la langue de la page sur la requête de navigation et redirigent vers l’adresse habituelle.
+
+Pour ajouter une page publique bilingue, déclarer ses chemins dans `urlPatterns` et activer la stratégie `url` pour sa route dans la [configuration Paraglide](apps/web/project.inlang/paraglide.config.ts). Dans les métadonnées, utiliser `publicMeta` pour produire les liens canoniques et `hreflang`.
 
 ## Installation et premier démarrage
 
@@ -114,7 +122,7 @@ Lorsque `SITE_URL` sur Convex pointe vers le frontend en HTTPS, le modèle utili
 
 L’accueil utilise [publicMeta](apps/web/src/lib/seo.ts) pour l’URL canonique, Open Graph et les cartes de partage. Le serveur publie `/robots.txt` et `/sitemap.xml`. Le sitemap inclut les pages statiques publiques à la racine des routes ou sous `_public/`. Ajouter explicitement les futures URL dynamiques publiques si nécessaire. Les espaces `_authenticated` et `_guest` envoient la directive `noindex, nofollow`.
 
-Vite génère les icônes PNG, le manifeste et l’aperçu `/generated/share.png` à partir de la configuration publique et des fichiers locaux dans `apps/web/public`. Après avoir changé le logo, le nom ou le paysage, relancer Vite ou la compilation. Le [générateur](apps/web/plugins/brand-assets.ts) recrée ces fichiers ignorés par Git.
+Vite génère les icônes PNG et les versions anglaise et française du manifeste et de l’aperçu de partage à partir de la configuration publique, des catalogues et des fichiers locaux dans `apps/web/public`. Après avoir changé le logo, le nom ou le paysage, relancer Vite ou la compilation. Le [générateur](apps/web/plugins/brand-assets.ts) recrée ces fichiers ignorés par Git.
 
 ## Services complémentaires
 

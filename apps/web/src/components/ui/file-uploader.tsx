@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useRef, useState, type ReactNode } from "react";
 import { toast } from "@/components/ui/toast";
 
@@ -27,11 +28,11 @@ export function FileUploader({
     if (disabled || !files?.length) return;
     const file = files[0];
     const message =
-      files.length > 1 ? "Choose one file at a time." : validate(file);
+      files.length > 1 ? m.upload_one_file() : validate(file);
     if (message) {
       toast.add({
         type: "warning",
-        title: "File not accepted",
+        title: m.upload_file_rejected(),
         description: message,
       });
       return;

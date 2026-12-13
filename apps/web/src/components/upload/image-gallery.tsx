@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { EmptyState } from "@/components/ui/empty-state";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import { usePaginatedQuery } from "convex/react";
@@ -17,13 +18,13 @@ export function ImageGallery() {
   return (
     <Card>
       <CardHeader>
-        <h2 className="text-xl font-bold">Your images</h2>
+        <h2 className="text-xl font-bold">{m.upload_gallery()}</h2>
       </CardHeader>
       <CardContent>
         {status === "LoadingFirstPage" ? (
           <div
             className="grid grid-cols-3 gap-3"
-            aria-label="Loading images"
+            aria-label={m.upload_gallery_loading()}
             aria-busy="true"
           >
             {Array.from({ length: 6 }, (_, index) => (
@@ -42,7 +43,7 @@ export function ImageGallery() {
                 >
                   <img
                     src={image.url}
-                    alt={"Open uploaded image " + (index + 1)}
+                    alt={m.upload_open_image({ number: index + 1 })}
                     loading="lazy"
                     className="aspect-square w-full object-cover transition-transform group-hover:scale-105"
                   />
@@ -59,8 +60,8 @@ export function ImageGallery() {
         ) : (
           <EmptyState
             className="min-h-64 rounded-xl bg-muted/50"
-            title="No images yet"
-            description="Uploaded images will appear here."
+            title={m.upload_gallery_empty()}
+            description={m.upload_gallery_empty_description()}
             media={
               <div
                 aria-hidden="true"
@@ -81,7 +82,7 @@ export function ImageGallery() {
             disabled={status === "LoadingMore"}
             onClick={() => loadMore(20)}
           >
-            {status === "LoadingMore" ? "Loading…" : "Load more"}
+            {status === "LoadingMore" ? m.loading() : m.upload_gallery_more()}
           </Button>
         )}
       </CardContent>

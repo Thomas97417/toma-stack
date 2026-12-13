@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,11 +45,11 @@ export function ProfileField({
       />
       <Button
         type="submit"
-        aria-label={"Save " + type}
+        aria-label={type === "name" ? m.save_name() : m.save_email()}
         className="min-w-18 max-sm:col-start-2 max-sm:row-start-1 max-sm:h-9"
         disabled={disabled || !canSave || saving}
       >
-        {saving ? <Loader2 className="animate-spin" /> : "Save"}
+        {saving ? <Loader2 className="animate-spin" /> : m.save()}
       </Button>
       <p
         id={name + "-help"}

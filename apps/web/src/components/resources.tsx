@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { setupGuideUrl } from "@/lib/app";
 import { useTools } from "@/lib/stack";
+import { m } from "@/paraglide/messages.js";
+import { LocaleEntryLink } from "./locale-entry-link";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -26,7 +28,7 @@ export function Resources({ mobile = false }: { mobile?: boolean }) {
         render={
           mobile ? (
             <Button
-              aria-label="Navigation"
+              aria-label={m.navigation()}
               size="icon-sm"
               variant="ghost"
               className="lg:hidden"
@@ -40,7 +42,7 @@ export function Resources({ mobile = false }: { mobile?: boolean }) {
           <Menu className="size-5" />
         ) : (
           <>
-            Resources <ChevronDown className="size-4" />
+            {m.resources()} <ChevronDown className="size-4" />
           </>
         )}
       </DropdownMenuTrigger>
@@ -48,13 +50,13 @@ export function Resources({ mobile = false }: { mobile?: boolean }) {
         {mobile && (
           <>
             <DropdownMenuItem render={<Link to="/" />}>
-              <House /> Home
+              <House /> {m.home()}
             </DropdownMenuItem>
             <DropdownMenuItem render={<Link to="/" hash="stack" />}>
-              <Blocks /> Tech stack
+              <Blocks /> {m.tech_stack()}
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to="/sign-up" />}>
-              Create account
+            <DropdownMenuItem render={<LocaleEntryLink to="/sign-up" />}>
+              {m.create_account()}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
           </>
@@ -66,7 +68,7 @@ export function Resources({ mobile = false }: { mobile?: boolean }) {
                 <a href={setupGuideUrl} target="_blank" rel="noreferrer" />
               }
             >
-              <BookOpen /> Setup guide <ArrowUpRight className="ml-auto" />
+              <BookOpen /> {m.setup_guide()} <ArrowUpRight className="ml-auto" />
             </DropdownMenuItem>
             <DropdownMenuSeparator />
           </>

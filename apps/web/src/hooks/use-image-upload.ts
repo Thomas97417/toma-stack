@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { useAction } from "convex/react";
 import { useState } from "react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
@@ -18,15 +19,15 @@ export function useImageUpload(kind: "gallery" | "avatar") {
         file.arrayBuffer().then((bytes) => send({ kind, bytes })),
         {
           loading: {
-            title: avatar ? "Updating profile picture…" : "Uploading image…",
+            title: avatar ? m.upload_photo_progress() : m.upload_image_progress(),
           },
           success: {
-            title: avatar ? "Profile picture updated" : "Image uploaded",
+            title: avatar ? m.upload_photo_success() : m.upload_image_success(),
           },
           error: (error) => ({
             title: avatar
-              ? "Couldn’t update your profile picture"
-              : "Couldn’t upload the image",
+              ? m.upload_photo_error()
+              : m.upload_image_error(),
             description: uploadError(error),
             timeout: 8000,
           }),

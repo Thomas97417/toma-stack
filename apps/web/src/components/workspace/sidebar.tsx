@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, Menu, X } from "lucide-react";
 import { useState } from "react";
@@ -27,7 +28,7 @@ export function Sidebar({ close }: { close?: () => void }) {
           <Button
             size="icon-sm"
             variant="ghost"
-            aria-label="Close navigation"
+            aria-label={m.close_navigation()}
             onClick={close}
           >
             <X />
@@ -35,9 +36,9 @@ export function Sidebar({ close }: { close?: () => void }) {
         )}
       </div>
       <p className="mt-6 mb-3 px-3 text-xs font-bold tracking-widest text-muted-foreground uppercase">
-        Workspace
+        {m.workspace()}
       </p>
-      <nav aria-label="Workspace" className="mb-8 grid gap-1">
+      <nav aria-label={m.workspace()} className="mb-8 grid gap-1">
         {pages.map(({ to, title, Icon }) => (
           <Link
             key={to}
@@ -60,7 +61,7 @@ export function Sidebar({ close }: { close?: () => void }) {
           <div className="landscape-detail h-24" />
           <div className="flex items-center gap-2 p-3 text-sm font-semibold">
             <BookOpen className="size-4" />
-            Setup guide
+            {m.setup_guide()}
             <ArrowUpRight className="ml-auto size-4 text-muted-foreground group-hover:text-primary" />
           </div>
         </a>
@@ -79,7 +80,7 @@ export function MobileSidebar() {
             className="lg:hidden"
             size="icon-sm"
             variant="ghost"
-            aria-label="Open navigation"
+            aria-label={m.open_navigation()}
           />
         }
       >
@@ -88,7 +89,7 @@ export function MobileSidebar() {
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/35 backdrop-blur-xs" />
         <Dialog.Popup className="fixed inset-y-0 left-0 z-50 w-68 max-w-[88vw] overflow-hidden rounded-r-2xl shadow-float outline-none transition-transform data-ending-style:-translate-x-full data-starting-style:-translate-x-full">
-          <Dialog.Title className="sr-only">Workspace navigation</Dialog.Title>
+          <Dialog.Title className="sr-only">{m.workspace_navigation()}</Dialog.Title>
           <Sidebar close={() => setOpen(false)} />
         </Dialog.Popup>
       </Dialog.Portal>

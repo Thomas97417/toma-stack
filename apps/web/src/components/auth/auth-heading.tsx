@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, type LucideIcon } from "lucide-react";
 
@@ -33,7 +34,7 @@ export function BackToSignIn() {
       to="/sign-in"
       className="text-link mt-6 inline-flex items-center gap-2 text-sm"
     >
-      <ArrowLeft className="size-4" /> Back to sign in
+      <ArrowLeft className="size-4" /> {m.back_to_sign_in()}
     </Link>
   );
 }

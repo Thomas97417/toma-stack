@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { Popover } from "@base-ui/react/popover";
 import {
   Bell,
@@ -15,20 +16,20 @@ import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { appConfig } from "@/lib/app";
+import { getLocale } from "@/paraglide/runtime.js";
 
 const events = {
-  created: { Icon: FolderPlus, label: "Created" },
-  updated: { Icon: Pencil, label: "Updated" },
-  deleted: { Icon: Trash2, label: "Deleted" },
-  seeded: { Icon: Layers, label: "Added" },
+  created: { Icon: FolderPlus, label: m.notification_created },
+  updated: { Icon: Pencil, label: m.notification_updated },
+  deleted: { Icon: Trash2, label: m.notification_deleted },
+  seeded: { Icon: Layers, label: m.notification_seeded },
 };
-const dateFormat = new Intl.DateTimeFormat(appConfig.language, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 export function NotificationCenter() {
+  const dateFormat = new Intl.DateTimeFormat(getLocale(), {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
   const items = useQuery(api.notifications.list);
   const markRead = useMutation(api.notifications.markRead);
   const unread = items?.filter((item) => !item.read).length ?? 0;
@@ -36,7 +37,7 @@ export function NotificationCenter() {
     try {
       await markRead({ id });
     } catch {
-      toast.add({ type: "error", title: "Couldn’t update your notifications" });
+      toast.add({ type: "error", title: m.notifications_error() });
     }
   }
 
@@ -48,7 +49,7 @@ export function NotificationCenter() {
             variant="ghost"
             size="icon-sm"
             className="relative"
-            aria-label={`Notifications, ${unread} unread`}
+            aria-label={m.notifications_unread({ count: unread })}
           />
         }
       >
@@ -66,11 +67,11 @@ export function NotificationCenter() {
         >
           <Popover.Popup className="w-[min(23rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border bg-popover shadow-float outline-none">
             <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-              <Popover.Title className="font-bold">Notifications</Popover.Title>
+              <Popover.Title className="font-bold">{m.notifications()}</Popover.Title>
               {!!unread && (
                 <Button size="xs" variant="ghost" onClick={() => read()}>
                   <CheckCheck />
-                  Mark all as read
+                  {m.notifications_mark_all()}
                 </Button>
               )}
             </div>
@@ -92,14 +93,14 @@ export function NotificationCenter() {
                             <Icon className="size-4" />
                           </span>
                           <span className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">
-                            {label} <strong>{item.name}</strong>
+                            {label()} <strong>{item.name}</strong>
                             <time className="mt-1 block text-xs text-muted-foreground">
                               {dateFormat.format(item._creationTime)}
                             </time>
                           </span>
                           {!item.read && (
                             <span className="mt-2 size-2 shrink-0 rounded-full bg-sunset">
-                              <span className="sr-only">Mark as read</span>
+                              <span className="sr-only">{m.notification_mark_read()}</span>
                             </span>
                           )}
                         </button>
@@ -110,8 +111,8 @@ export function NotificationCenter() {
               ) : (
                 <EmptyState
                   media={<BellOff className="size-6 text-muted-foreground" />}
-                  title="No notifications yet"
-                  description="Your latest project activity will appear here."
+                  title={m.notifications_empty()}
+                  description={m.notifications_description()}
                 />
               )}
             </div>

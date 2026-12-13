@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 "use client";
 
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
@@ -124,7 +125,7 @@ function ToastClose({
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="Close toast"
+      aria-label={m.toast_close()}
       render={render}
       className={cn(
         "relative -mr-1.5 shrink-0 text-muted-foreground after:absolute after:-inset-1 hover:text-foreground",

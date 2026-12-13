@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { usePaginatedQuery } from "convex/react";
 import { api } from "@my-better-t-app/backend/convex/_generated/api";
 import type { ProjectStatus } from "@my-better-t-app/backend/convex/lib/projectFields";
@@ -41,7 +42,7 @@ export function ProjectList({
       <div
         className="grid gap-3 p-5"
         aria-busy="true"
-        aria-label="Loading projects"
+        aria-label={m.projects_loading()}
       >
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton className="h-16" key={i} />
@@ -52,12 +53,12 @@ export function ProjectList({
   if (!results.length)
     return search || filter ? (
       <EmptyState
-        title="No matching projects"
-        description="Try another search or remove the status filter."
+        title={m.projects_empty_search()}
+        description={m.projects_retry_search()}
         media={<SearchX className="size-8 text-muted-foreground" />}
       >
         <Button size="sm" variant="outline" onClick={clear}>
-          Clear filters
+          {m.projects_clear_filters()}
         </Button>
       </EmptyState>
     ) : (
@@ -70,12 +71,12 @@ export function ProjectList({
 
   return (
     <DataTable<Project>
-      label="Projects"
+      label={m.projects()}
       rows={results.slice(page * pageSize, end)}
       rowKey={(row) => row._id}
       columns={[
         {
-          title: "Project",
+          title: m.project(),
           cell: (row) => (
             <button
               className="group flex w-full cursor-pointer items-center gap-3 text-left"
@@ -108,18 +109,18 @@ export function ProjectList({
           className: "w-full max-w-0",
         },
         {
-          title: "Status",
+          title: m.project_status(),
           className: "hidden md:table-cell",
           cell: (row) => <Status project={row} />,
         },
         {
-          title: "Due date",
+          title: m.project_due(),
           className:
             "hidden whitespace-nowrap md:table-cell text-muted-foreground",
           cell: (row) => formatDate(row.dueDate),
         },
         {
-          title: "Actions",
+          title: m.actions(),
           className: "text-right",
           cell: (row) => <ProjectActions row={row} edit={edit} />,
         },
@@ -148,7 +149,7 @@ function Status({ project }: { project: Project }) {
       )}
     >
       <Icon className="size-3.5" />
-      {label}
+      {label()}
     </span>
   );
 }

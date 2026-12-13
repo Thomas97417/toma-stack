@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import {
   galleryTypes,
   maxSizeMiB,
@@ -26,7 +27,7 @@ export function ImageUploader() {
   return (
     <Card>
       <CardHeader>
-        <h2 className="text-xl font-bold">Upload image</h2>
+        <h2 className="text-xl font-bold">{m.upload_image()}</h2>
       </CardHeader>
       <CardContent>
         {selected ? (
@@ -35,7 +36,7 @@ export function ImageUploader() {
               {preview && (
                 <img
                   src={preview}
-                  alt="Selected image preview"
+                  alt={m.upload_preview()}
                   className="h-52 w-full rounded-lg bg-muted object-contain"
                 />
               )}
@@ -43,7 +44,7 @@ export function ImageUploader() {
                 variant="outline"
                 size="icon-sm"
                 className="absolute top-2 right-2"
-                aria-label="Remove selection"
+                aria-label={m.upload_remove_selection()}
                 disabled={uploading}
                 onClick={() => setSelected(null)}
               >
@@ -53,7 +54,7 @@ export function ImageUploader() {
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="truncate font-semibold">{selected.name}</span>
               <span className="shrink-0 text-muted-foreground">
-                {Math.ceil(selected.size / 1024)} KB
+                {m.upload_kb({ size: Math.ceil(selected.size / 1024) })}
               </span>
             </div>
             <Button
@@ -63,11 +64,11 @@ export function ImageUploader() {
             >
               {uploading ? (
                 <>
-                  <Loader2 className="animate-spin" /> Uploading…
+                  <Loader2 className="animate-spin" /> {m.upload_progress()}
                 </>
               ) : (
                 <>
-                  <Upload /> Upload image
+                  <Upload /> {m.upload_image()}
                 </>
               )}
             </Button>
@@ -75,7 +76,7 @@ export function ImageUploader() {
         ) : (
           <FileUploader
             accept={galleryTypes}
-            label="Choose image"
+            label={m.upload_select_image()}
             validate={(file) => imageError(file, "gallery")}
             onSelect={setSelected}
             className="flex min-h-64 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/40 bg-secondary/40 p-5 text-center transition-colors hover:bg-secondary/80 data-[dragging=true]:border-primary data-[dragging=true]:bg-secondary [&>*]:pointer-events-none"
@@ -86,13 +87,13 @@ export function ImageUploader() {
                   <CloudUpload className="size-7" />
                 </span>
                 <span className="font-semibold">
-                  {dragging ? "Drop your image here" : "Drag and drop an image"}
+                  {dragging ? m.upload_drop() : m.upload_drag()}
                 </span>
                 <span className="text-[0.8125rem] text-muted-foreground">
-                  JPG, PNG or WebP up to {maxSizeMiB} MB
+                  {m.upload_allowed_types({ size: maxSizeMiB })}
                 </span>
                 <span className={buttonVariants({ className: "mt-3" })}>
-                  Choose image
+                  {m.upload_select_image()}
                 </span>
               </>
             )}

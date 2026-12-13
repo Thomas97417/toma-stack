@@ -1,3 +1,4 @@
+import { m } from "@/paraglide/messages.js";
 import { use } from "react";
 import { Check, CodeXml, Moon, Sun } from "lucide-react";
 import { RouterDevtoolsContext } from "@/components/router-devtools-provider";
@@ -20,7 +21,7 @@ export function ModeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon" aria-label="Toggle theme" />
+          <Button variant="ghost" size="icon" aria-label={m.theme_toggle()} />
         }
       >
         <Sun className="size-5 dark:hidden" />
@@ -32,9 +33,9 @@ export function ModeToggle() {
       >
         {themeOptions.map(({ value, title, icon: Icon }) => (
           <DropdownMenuItem key={value} onClick={() => setTheme(value)}>
-            <Icon /> {title}
+            <Icon /> {title()}
             {theme === value && (
-              <Check className="ml-auto text-primary" aria-label="Selected" />
+              <Check className="ml-auto text-primary" aria-label={m.selected()} />
             )}
           </DropdownMenuItem>
         ))}
@@ -47,7 +48,7 @@ export function ModeToggle() {
               closeOnClick
               className="gap-2.5 py-2.5 pl-3"
             >
-              <CodeXml /> Router devtools
+              <CodeXml /> {m.router_devtools()}
             </DropdownMenuCheckboxItem>
           </>
         )}
