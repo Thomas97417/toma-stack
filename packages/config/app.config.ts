@@ -3,7 +3,7 @@ export const appConfig = {
   name: "Toma Stack",
   language: "en",
   logo: "/toma.svg",
-  repositoryUrl: "https://github.com/Thomas97417/my-better-t-app",
+  repositoryUrl: "https://github.com/Thomas97417/toma-stack",
   devPort: 3001,
   theme: {
     default: "system" satisfies "system" | "light" | "dark",
