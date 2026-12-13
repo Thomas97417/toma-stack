@@ -18,7 +18,7 @@ Pour Google et GitHub, enregistrer les URL de retour de production auprès des f
 
 ## 2. Compiler le projet
 
-Utiliser Bun 1.4.5 et Node.js 22.22.2 ou une version LTS plus récente. Exécuter les commandes à la racine du dépôt avec les variables de production du frontend déjà renseignées.
+Utiliser Bun 1.4.5 et Node.js 22.22.2 ou une version LTS plus récente. Exécuter les commandes à la racine du projet avec les variables de production du frontend déjà renseignées.
 
 ```bash
 bun install --frozen-lockfile
@@ -42,7 +42,7 @@ Attendre la disponibilité des nouvelles fonctions et des index de recherche ava
 
 ## 4. Démarrer le serveur web
 
-Configurer la racine du dépôt comme dossier de travail sur l’hébergeur et utiliser la commande de démarrage suivante.
+Configurer la racine du projet comme dossier de travail sur l’hébergeur et utiliser la commande de démarrage suivante.
 
 ```bash
 bun run start

@@ -1,10 +1,10 @@
 # create-toma-stack
 
-Ce package génère un projet Toma Stack avec TanStack Start, Convex et Better Auth. Pour extraire le starter, il faut Node.js 22.22.2 ou plus récent et la commande `tar`. Utiliser Bun 1.4.5 pour l’installation du projet généré.
+Ce package génère un projet Toma Stack avec TanStack Start, Convex et Better Auth. Utiliser Node.js 22.22.2 ou plus récent avec npm et la commande `tar` pour créer le projet, puis Bun 1.4.5 pour installer ses dépendances.
 
 ## Créer un projet
 
-Après publication sur npm, choisir un nom de dossier disponible et lancer les commandes suivantes.
+Remplacer `mon-projet` par un nom de dossier disponible et lancer les commandes suivantes.
 
 ```bash
 npm create toma-stack@latest mon-projet
@@ -32,7 +32,7 @@ cd "$(mktemp -d)"
 npm exec --yes --package="$archive" -- create-toma-stack essai-toma-stack
 ```
 
-Une fois le nom choisi sur npm, publier l’archive testée depuis un compte autorisé à l’utiliser. Cette commande publie le package en accès public.
+Depuis un compte disposant des droits de publication sur `create-toma-stack`, publier l’archive testée en accès public.
 
 ```bash
 npm publish "$archive" --access public
