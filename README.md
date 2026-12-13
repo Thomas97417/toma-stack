@@ -32,7 +32,19 @@ cd toma-stack
 bun install
 ```
 
-Si vous avez déjà récupéré le dépôt, ouvrez son dossier dans votre terminal et commencez par `bun install`. Exécutez les commandes suivantes depuis ce dossier, appelé *racine du projet*. Il contient `package.json`, `apps/` et `packages/`.
+Si vous avez déjà récupéré le dépôt, ouvrez son dossier dans votre terminal et commencez par `bun install`.
+
+#### Générer un nouveau projet avec Bun
+
+Après publication de `create-toma-stack` sur npm, vous pouvez créer un projet dans un nouveau dossier avec les commandes ci-dessous. Le générateur utilise `tar` pour extraire le modèle. Vérifiez que cette commande est installée.
+
+```bash
+bun create toma-stack@latest mon-projet
+cd mon-projet
+bun install
+```
+
+Pour la suite, lancez les commandes depuis la *racine du projet*, le dossier qui contient `package.json`, `apps/` et `packages/`.
 
 ### 2. Relier l’application à Convex
 
